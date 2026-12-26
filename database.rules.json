@@ -1,0 +1,42 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "devices": {
+      ".read": "auth != null",
+      "$deviceId": {
+        ".validate": "newData.hasChildren(['device_id', 'status', 'last_seen'])"
+      }
+    },
+    "telemetry": {
+      ".read": "auth != null",
+      "$deviceId": {
+        ".indexOn": ["timestamp"]
+      }
+    },
+    "events": {
+      ".read": "auth != null",
+      ".indexOn": ["timestamp", "device_id", "data_origin"],
+      "$eventId": {
+        "verification_status": {
+          ".write": "auth != null && (newData.val() === 'ACKNOWLEDGED' || newData.val() === 'DISMISSED')"
+        },
+        "acknowledged_by": {
+          ".write": "auth != null && newData.isString()"
+        },
+        "acknowledged_at": {
+          ".write": "auth != null && newData.isString()"
+        }
+      }
+    },
+    "gateways": {
+      ".read": "auth != null",
+      "$gatewayId": {
+        ".validate": "newData.hasChildren(['gateway_id', 'status', 'last_seen'])"
+      }
+    },
+    "logs": {
+      ".read": "auth != null"
+    }
+  }
+}
