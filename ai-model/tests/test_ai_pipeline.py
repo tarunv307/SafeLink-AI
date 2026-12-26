@@ -9,10 +9,10 @@ if str(AI_ROOT / "inference") not in sys.path:
 if str(AI_ROOT / "data") not in sys.path:
     sys.path.insert(0, str(AI_ROOT / "data"))
 
+import generate_benchmark_dataset as gbd
+import train_model as tm
 from classifier import MotionClassifier
-from generate_benchmark_dataset import generate_dataset
 from preprocess import extract_features
-from train_model import MODEL_OUT, train_and_evaluate
 
 
 def test_feature_extraction():
@@ -21,13 +21,25 @@ def test_feature_extraction():
     assert feats["gyro_magnitude_dps"] == 0.0
 
 
-def test_train_evaluate_and_infer():
-    ds_path = generate_dataset(samples_per_class=120, seed=7)
-    metrics = train_and_evaluate(ds_path)
-    assert metrics["macro_f1"] >= 0.90
-    assert MODEL_OUT.exists()
+def test_train_evaluate_and_infer(tmp_path, monkeypatch):
+    tmp_csv = tmp_path / "bench.csv"
+    tmp_model = tmp_path / "model.joblib"
+    tmp_metrics = tmp_path / "metrics.json"
+    tmp_report = tmp_path / "report.md"
 
-    clf = MotionClassifier(MODEL_OUT)
+    monkeypatch.setattr(gbd, "OUT_CSV", tmp_csv)
+    monkeypatch.setattr(tm, "MODEL_OUT", tmp_model)
+    monkeypatch.setattr(tm, "METRICS_JSON", tmp_metrics)
+    monkeypatch.setattr(tm, "REPORT_MD", tmp_report)
+
+    ds_path = gbd.generate_dataset(samples_per_class=120, seed=7)
+    metrics = tm.train_and_evaluate(ds_path)
+    assert metrics["macro_f1"] >= 0.90
+    assert tmp_model.exists()
+    assert tmp_metrics.exists()
+    assert tmp_report.exists()
+
+    clf = MotionClassifier(tmp_model)
     normal = clf.predict_sample(0.02, -0.01, 1.0, 1.0, -1.0, 0.5)
     assert normal["classification"] == "NORMAL_MOTION"
     assert normal["advisory_only"] is True
