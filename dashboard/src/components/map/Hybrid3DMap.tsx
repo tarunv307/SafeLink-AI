@@ -14,6 +14,7 @@ import {
   CheckCircle2,
   Crosshair,
   Globe,
+  LocateFixed,
   Maximize2,
   Mountain,
   PauseCircle,
@@ -236,6 +237,7 @@ export const Hybrid3DMap: React.FC<Hybrid3DMapProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const markersRef = useRef<maplibregl.Marker[]>([]);
+  const userMarkerRef = useRef<maplibregl.Marker | null>(null);
   const animatedLiveIdsRef = useRef<Set<string>>(new Set());
 
   const [mapStatus, setMapStatus] = useState<"loading" | "ready" | "error">("loading");
@@ -248,6 +250,14 @@ export const Hybrid3DMap: React.FC<Hybrid3DMapProps> = ({
   const [selectedIncident, setSelectedIncident] = useState<SafeLinkEvent | null>(null);
   const [activeAlertBanner, setActiveAlertBanner] = useState<SafeLinkEvent | null>(null);
   const [busyAction, setBusyAction] = useState(false);
+  const [locatingUser, setLocatingUser] = useState(false);
+  const [locationError, setLocationError] = useState<string | null>(null);
+  const [userLocation, setUserLocation] = useState<{
+    lat: number;
+    lng: number;
+    accuracyM: number;
+    updatedAt: string;
+  } | null>(null);
 
   const liveRoverPose = useMemo(() => {
     const candidate = devices.find(
@@ -330,6 +340,24 @@ export const Hybrid3DMap: React.FC<Hybrid3DMapProps> = ({
             paint: { "line-color": "#EF4444", "line-width": 2, "line-dasharray": [2, 2] },
           });
         }
+        if (!map.getSource("user-location-accuracy")) {
+          map.addSource("user-location-accuracy", {
+            type: "geojson",
+            data: { type: "FeatureCollection", features: [] },
+          });
+          map.addLayer({
+            id: "user-location-accuracy-fill",
+            type: "fill",
+            source: "user-location-accuracy",
+            paint: { "fill-color": "#2563EB", "fill-opacity": 0.14 },
+          });
+          map.addLayer({
+            id: "user-location-accuracy-stroke",
+            type: "line",
+            source: "user-location-accuracy",
+            paint: { "line-color": "#2563EB", "line-width": 2 },
+          });
+        }
       });
 
       map.on("error", (ev: { error?: { message?: string } }) => {
@@ -347,6 +375,8 @@ export const Hybrid3DMap: React.FC<Hybrid3DMapProps> = ({
     return () => {
       markersRef.current.forEach((m) => m.remove());
       markersRef.current = [];
+      userMarkerRef.current?.remove();
+      userMarkerRef.current = null;
       mapRef.current?.remove();
       mapRef.current = null;
     };
@@ -471,6 +501,100 @@ export const Hybrid3DMap: React.FC<Hybrid3DMapProps> = ({
       }
     }
   }, [filteredEvents, mapStatus, autoCameraEnabled, selectedIncident]);
+
+  // Render blue current-location marker + accuracy circle (strictly browser-local, distinct from rover)
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || mapStatus !== "ready") return;
+
+    userMarkerRef.current?.remove();
+    userMarkerRef.current = null;
+
+    if (!map.getSource("user-location-accuracy")) {
+      map.addSource("user-location-accuracy", {
+        type: "geojson",
+        data: { type: "FeatureCollection", features: [] },
+      });
+      map.addLayer({
+        id: "user-location-accuracy-fill",
+        type: "fill",
+        source: "user-location-accuracy",
+        paint: { "fill-color": "#2563EB", "fill-opacity": 0.14 },
+      });
+      map.addLayer({
+        id: "user-location-accuracy-stroke",
+        type: "line",
+        source: "user-location-accuracy",
+        paint: { "line-color": "#2563EB", "line-width": 2 },
+      });
+    }
+
+    const src = map.getSource("user-location-accuracy") as maplibregl.GeoJSONSource | undefined;
+    if (!userLocation) {
+      src?.setData({ type: "FeatureCollection", features: [] });
+      return;
+    }
+
+    const el = document.createElement("div");
+    el.setAttribute("aria-label", "Your current browser location");
+    el.style.width = "16px";
+    el.style.height = "16px";
+    el.style.borderRadius = "9999px";
+    el.style.backgroundColor = "#2563EB";
+    el.style.border = "3px solid #FFFFFF";
+    el.style.boxShadow = "0 0 14px rgba(37, 99, 235, 0.85)";
+
+    userMarkerRef.current = new maplibregl.Marker({ element: el })
+      .setLngLat([userLocation.lng, userLocation.lat])
+      .addTo(map);
+
+    if (userLocation.accuracyM > 0) {
+      src?.setData(
+        createAccuracyCircleGeoJSON(userLocation.lat, userLocation.lng, userLocation.accuracyM)
+      );
+    }
+  }, [userLocation, mapStatus]);
+
+  const handleLocateMe = () => {
+    if (locatingUser) return;
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      setLocationError("Geolocation is not supported by this browser.");
+      return;
+    }
+    setLocatingUser(true);
+    setLocationError(null);
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        const accuracyM = Number.isFinite(pos.coords.accuracy) ? pos.coords.accuracy : 0;
+        const updatedAt = new Date(pos.timestamp || Date.now()).toLocaleTimeString();
+        setUserLocation({ lat, lng, accuracyM, updatedAt });
+        setLocatingUser(false);
+        // Move camera smoothly to user's location WITHOUT dismissing any active accident alert
+        mapRef.current?.flyTo({
+          center: [lng, lat],
+          zoom: 16.5,
+          pitch: 55,
+          duration: 1500,
+        });
+      },
+      (err) => {
+        setLocatingUser(false);
+        if (err.code === 1) {
+          setLocationError("Location permission denied. Allow location access in browser settings.");
+        } else if (err.code === 2) {
+          setLocationError("Current location is unavailable. Check device GPS or network.");
+        } else if (err.code === 3) {
+          setLocationError("Location request timed out. Please try again.");
+        } else {
+          setLocationError(err.message || "Unable to retrieve current location.");
+        }
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
+  };
 
   const handleFocusRover = () => {
     if (!mapRef.current || !liveRoverPose) return;
@@ -602,6 +726,35 @@ export const Hybrid3DMap: React.FC<Hybrid3DMapProps> = ({
               Tile/provider warning: {mapError}
             </div>
           )}
+
+          {locationError && (
+            <div
+              role="alert"
+              className="absolute bottom-14 right-3 z-10 max-w-xs rounded-lg border border-red-400/60 bg-[#071426]/92 px-3 py-2 font-mono text-[11px] text-red-200 shadow-lg"
+            >
+              {locationError}
+            </div>
+          )}
+
+          {userLocation && !locationError && (
+            <div className="absolute bottom-14 right-3 z-10 rounded-lg border border-blue-400/60 bg-[#071426]/90 px-3 py-1.5 font-mono text-[10px] text-blue-100 shadow">
+              <strong className="text-blue-300">Your Location (Local)</strong> · ±
+              {Math.round(userLocation.accuracyM)}m · {userLocation.updatedAt}
+            </div>
+          )}
+
+          {/* Floating Bottom-Right Locate Me Button */}
+          <button
+            type="button"
+            onClick={handleLocateMe}
+            disabled={locatingUser}
+            title="Go to my current location"
+            aria-label="Go to my current location"
+            className="absolute bottom-3 right-3 z-10 inline-flex items-center gap-1.5 rounded-full border border-blue-400/60 bg-[#2563EB] px-3.5 py-2 text-xs font-semibold text-white shadow-lg transition hover:bg-blue-700 disabled:opacity-60"
+          >
+            <LocateFixed className={`h-4 w-4 ${locatingUser ? "animate-spin" : ""}`} />
+            {locatingUser ? "Locating..." : "Locate Me"}
+          </button>
         </div>
 
         {/* Premium Incident Operator Sidebar */}

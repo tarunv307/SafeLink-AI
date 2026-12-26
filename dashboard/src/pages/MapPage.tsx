@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
-import { AlertTriangle, Globe, Map as MapIcon, MapPin, Navigation, Radio, RefreshCw } from "lucide-react";
+import { AlertTriangle, Globe, LocateFixed, Map as MapIcon, MapPin, Navigation, Radio, RefreshCw } from "lucide-react";
 import { Link } from "react-router-dom";
 import { StatusBadge } from "../components/StatusBadge";
 import { useSafeLinkData } from "../hooks/useSafeLinkData";
@@ -39,12 +39,21 @@ export const MapPage: React.FC = () => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerGroupRef = useRef<L.LayerGroup | null>(null);
+  const userLayerRef = useRef<L.LayerGroup | null>(null);
   const hasAutoFittedRef = useRef(false);
 
   const [viewMode, setViewMode] = useState<"hybrid3d" | "leaflet2d">("hybrid3d");
   const [originFilter, setOriginFilter] = useState<DataOrigin | "ALL">("ALL");
   const [selectedPoint, setSelectedPoint] = useState<MapPoint | null>(null);
   const [tileStatus, setTileStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [locatingUser, setLocatingUser] = useState(false);
+  const [locationError, setLocationError] = useState<string | null>(null);
+  const [userLoc, setUserLoc] = useState<{
+    lat: number;
+    lng: number;
+    accuracyM: number;
+    updatedAt: string;
+  } | null>(null);
 
   const allValidPoints = useMemo<MapPoint[]>(() => {
     const pts: MapPoint[] = [];
@@ -104,15 +113,77 @@ export const MapPage: React.FC = () => {
     tiles.addTo(map);
 
     const group = L.layerGroup().addTo(map);
+    const userGroup = L.layerGroup().addTo(map);
     mapRef.current = map;
     layerGroupRef.current = group;
+    userLayerRef.current = userGroup;
 
     return () => {
       map.remove();
       mapRef.current = null;
       layerGroupRef.current = null;
+      userLayerRef.current = null;
     };
   }, [viewMode]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    const ug = userLayerRef.current;
+    if (!map || !ug || viewMode !== "leaflet2d") return;
+    ug.clearLayers();
+    if (!userLoc) return;
+    if (userLoc.accuracyM > 0) {
+      L.circle([userLoc.lat, userLoc.lng], {
+        radius: userLoc.accuracyM,
+        color: "#2563EB",
+        fillColor: "#2563EB",
+        fillOpacity: 0.14,
+        weight: 2,
+      }).addTo(ug);
+    }
+    L.circleMarker([userLoc.lat, userLoc.lng], {
+      radius: 8,
+      color: "#FFFFFF",
+      fillColor: "#2563EB",
+      fillOpacity: 1,
+      weight: 3,
+    })
+      .bindTooltip(`Your Location (Local Browser GPS) ±${Math.round(userLoc.accuracyM)}m`)
+      .addTo(ug);
+  }, [userLoc, viewMode]);
+
+  const handleLeafletLocateMe = () => {
+    if (locatingUser) return;
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      setLocationError("Geolocation is not supported by this browser.");
+      return;
+    }
+    setLocatingUser(true);
+    setLocationError(null);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        const accuracyM = Number.isFinite(pos.coords.accuracy) ? pos.coords.accuracy : 0;
+        setUserLoc({
+          lat,
+          lng,
+          accuracyM,
+          updatedAt: new Date(pos.timestamp || Date.now()).toLocaleTimeString(),
+        });
+        setLocatingUser(false);
+        mapRef.current?.flyTo([lat, lng], 16, { duration: 1.4 });
+      },
+      (err) => {
+        setLocatingUser(false);
+        if (err.code === 1) setLocationError("Location permission denied.");
+        else if (err.code === 2) setLocationError("Current location unavailable.");
+        else if (err.code === 3) setLocationError("Location request timed out.");
+        else setLocationError(err.message || "Unable to get current location.");
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
+  };
 
   useEffect(() => {
     const map = mapRef.current;
@@ -356,6 +427,31 @@ export const MapPage: React.FC = () => {
         <div className="grid gap-6 lg:grid-cols-12">
         <div className="relative h-[480px] overflow-hidden rounded-2xl border border-[var(--border-subtle)] lg:col-span-8">
           <div ref={mapContainerRef} className="h-full w-full" />
+          {locationError && (
+            <div
+              role="alert"
+              className="absolute bottom-14 right-3 z-[500] max-w-xs rounded-lg border border-red-400/60 bg-[#071426]/92 px-3 py-2 font-mono text-[11px] text-red-200 shadow-lg"
+            >
+              {locationError}
+            </div>
+          )}
+          {userLoc && !locationError && (
+            <div className="absolute bottom-14 right-3 z-[500] rounded-lg border border-blue-400/60 bg-[#071426]/90 px-3 py-1.5 font-mono text-[10px] text-blue-100 shadow">
+              <strong className="text-blue-300">Your Location (Local)</strong> · ±
+              {Math.round(userLoc.accuracyM)}m · {userLoc.updatedAt}
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={handleLeafletLocateMe}
+            disabled={locatingUser}
+            title="Go to my current location"
+            aria-label="Go to my current location"
+            className="absolute bottom-3 right-3 z-[500] inline-flex items-center gap-1.5 rounded-full border border-blue-400/60 bg-[#2563EB] px-3.5 py-2 text-xs font-semibold text-white shadow-lg transition hover:bg-blue-700 disabled:opacity-60"
+          >
+            <LocateFixed className={`h-4 w-4 ${locatingUser ? "animate-spin" : ""}`} />
+            {locatingUser ? "Locating..." : "Locate Me"}
+          </button>
         </div>
 
         <div className="surface-panel space-y-4 rounded-2xl p-5 lg:col-span-4">
