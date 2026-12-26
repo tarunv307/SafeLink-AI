@@ -12,6 +12,9 @@ vi.mock("./three/RoverExplorerScene", () => ({
 vi.mock("./three/NetworkTopologyScene", () => ({
   NetworkTopologyScene: () => <div data-testid="network-3d-mock">Network 3D Scene</div>,
 }));
+vi.mock("./three/SmartCitySimulator", () => ({
+  SmartCitySimulator: () => <div data-testid="smart-city-mock">Smart City 3D Scene</div>,
+}));
 
 describe("SafeLink AI Dashboard & Navigation", () => {
   beforeEach(() => {
@@ -114,6 +117,18 @@ describe("SafeLink AI Dashboard & Navigation", () => {
     await waitFor(() => {
       expect(screen.getByRole("heading", { name: /Live GPS Map/i })).toBeInTheDocument();
       expect(screen.getByText(/NO VALID LIVE GPS COORDINATES/i)).toBeInTheDocument();
+    });
+  });
+
+  it("renders 3D Smart City simulation controls labeled SIMULATED", async () => {
+    window.history.pushState({}, "", "/city");
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { name: /3D Smart City World/i })).toBeInTheDocument();
+      expect(screen.getByTestId("smart-city-mock")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /Emergency Stop/i })).toBeInTheDocument();
+      expect(screen.getAllByText(/SIMULATED/i).length).toBeGreaterThan(0);
     });
   });
 });

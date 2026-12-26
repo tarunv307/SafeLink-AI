@@ -21,7 +21,7 @@ interface RoverExplorerProps {
 function resolveComponentFromMeshName(meshName: string): string | null {
   const lower = meshName.toLowerCase();
   for (const comp of HARDWARE_COMPONENTS) {
-    if (lower.startsWith(comp.meshPrefix)) {
+    if (lower.includes(comp.meshPrefix) || lower.includes(comp.id)) {
       return comp.id;
     }
   }
@@ -95,9 +95,9 @@ export const RoverExplorerScene: React.FC<RoverExplorerProps> = ({
     if (mode === "component" && selectedSpec?.glbPath) {
       return selectedSpec.glbPath;
     }
-    if (mode === "interior") return "/assets/vehicle/interior.glb";
-    if (mode === "exploded") return "/assets/vehicle/exploded-view.glb";
-    return "/assets/vehicle/exterior.glb";
+    if (mode === "interior") return "/models/rover.glb";
+    if (mode === "exploded") return "/models/rover-exploded.glb";
+    return "/models/rover.glb";
   }, [mode, selectedSpec]);
 
   if (!webgl) {

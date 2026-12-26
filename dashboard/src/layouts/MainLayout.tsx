@@ -3,11 +3,13 @@ import { NavLink, Outlet } from "react-router-dom";
 import {
   Activity,
   BookOpen,
+  Building2,
   Cpu,
   MapPin,
   Menu,
   Moon,
   Radio,
+  Settings,
   ShieldAlert,
   Sun,
   X,
@@ -16,12 +18,14 @@ import { useTheme } from "../hooks/useTheme";
 
 const NAV_ITEMS = [
   { to: "/", label: "Overview", icon: Radio },
+  { to: "/city", label: "3D City", icon: Building2 },
   { to: "/dashboard", label: "Dashboard", icon: Activity },
   { to: "/map", label: "Live Map", icon: MapPin },
-  { to: "/hardware", label: "3D Hardware", icon: Cpu },
-  { to: "/events", label: "Events", icon: ShieldAlert },
+  { to: "/hardware", label: "Rover", icon: Cpu },
+  { to: "/events", label: "Alerts", icon: ShieldAlert },
   { to: "/network", label: "Network", icon: Radio },
-  { to: "/docs", label: "Docs", icon: BookOpen },
+  { to: "/docs", label: "Arch", icon: BookOpen },
+  { to: "/settings", label: "Settings", icon: Settings },
 ];
 
 export const MainLayout: React.FC = () => {

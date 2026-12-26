@@ -54,11 +54,17 @@ export const LandingPage: React.FC = () => {
             </p>
             <div className="flex flex-wrap gap-3">
               <Link
-                to="/dashboard"
+                to="/city"
                 className="btn-primary inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition"
               >
-                Explore Dashboard
+                Open 3D Smart City
                 <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                to="/dashboard"
+                className="surface-panel inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-soft-border)]"
+              >
+                Explore Dashboard
               </Link>
               <Link
                 to="/hardware"
@@ -66,12 +72,6 @@ export const LandingPage: React.FC = () => {
               >
                 View Technology
               </Link>
-              <a
-                href="#about"
-                className="inline-flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium text-[var(--text-muted)] transition hover:text-[var(--accent-text)]"
-              >
-                Learn More
-              </a>
             </div>
           </motion.div>
 

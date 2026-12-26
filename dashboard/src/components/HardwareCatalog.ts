@@ -17,7 +17,7 @@ export const HARDWARE_COMPONENTS: HardwareComponentSpec[] = [
     meshPrefix: "esp32",
     name: "ESP32 DevKit V1",
     model: "ESP-WROOM-32 (30-Pin)",
-    glbPath: "/assets/hardware/esp32.glb",
+    glbPath: "/models/esp32.glb",
     purpose:
       "Primary dual-core microcontroller coordinating MPU6050 sampling, NEO-6M GPS parsing, motor safety halt, buzzer alarm, and RA-02 LoRa packet transmission.",
     interfaceBus: "SPI (VSPI), I2C, UART2, PWM/GPIO",
@@ -34,7 +34,7 @@ export const HARDWARE_COMPONENTS: HardwareComponentSpec[] = [
     meshPrefix: "mpu6050",
     name: "MPU6050 6-Axis IMU",
     model: "GY-521 Breakout (0x68)",
-    glbPath: "/assets/hardware/mpu6050.glb",
+    glbPath: "/models/mpu6050.glb",
     purpose:
       "Measures tri-axis linear acceleration (±16g) and angular velocity (±500°/s) to detect sudden impact spikes and rollover tilt states.",
     interfaceBus: "I2C (400 kHz)",
@@ -51,7 +51,7 @@ export const HARDWARE_COMPONENTS: HardwareComponentSpec[] = [
     meshPrefix: "neo6m",
     name: "NEO-6M GPS Module",
     model: "u-blox NEO-6M + Ceramic Patch Antenna",
-    glbPath: "/assets/hardware/neo6m.glb",
+    glbPath: "/models/gps.glb",
     purpose:
       "Provides NMEA-0183 satellite positioning, fix validity, satellite count, and HDOP accuracy for emergency localization.",
     interfaceBus: "UART2 (9600 bps)",
@@ -68,7 +68,7 @@ export const HARDWARE_COMPONENTS: HardwareComponentSpec[] = [
     meshPrefix: "ra02",
     name: "RA-02 LoRa Transceiver (×2)",
     model: "Ai-Thinker SX1278 (433 MHz)",
-    glbPath: "/assets/hardware/ra02.glb",
+    glbPath: "/models/lora.glb",
     purpose:
       "Establishes a long-range, sub-GHz wireless emergency link between the Accident Node rover and the Wi-Fi Gateway without requiring cellular coverage.",
     interfaceBus: "SPI (VSPI) — 3.3V ONLY",
@@ -85,7 +85,7 @@ export const HARDWARE_COMPONENTS: HardwareComponentSpec[] = [
     meshPrefix: "l298n",
     name: "L298N Dual H-Bridge Driver",
     model: "L298N High-Power Motor Module",
-    glbPath: "/assets/hardware/l298n.glb",
+    glbPath: "/models/l298n.glb",
     purpose:
       "Drives left and right motor pairs via ESP32 PWM and immediately cuts propulsion (`haltMotors()`) when an impact or manual SOS triggers.",
     interfaceBus: "6× Digital / LEDC PWM",
