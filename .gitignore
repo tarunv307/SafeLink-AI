@@ -1,0 +1,49 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*serviceAccountKey*.json
+*firebase-adminsdk*.json
+secrets/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Node / Frontend
+node_modules/
+dashboard/dist/
+dashboard/.vite/
+*.local
+.eslintcache
+
+# PlatformIO / Arduino Firmware
+.pio/
+.vscode/.browse.c_cpp.db*
+*.elf
+*.bin
+*.hex
+
+# AI Model artifacts (keep scripts & metrics, ignore bulky caches)
+ai-model/__pycache__/
+*.tmp
+*.log
+
+# OS / Editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+!.vscode/extensions.json
