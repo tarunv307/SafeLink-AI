@@ -31,12 +31,29 @@ class Settings(BaseSettings):
     firebase_service_account_json: str = ""
 
     @property
+    def is_production(self) -> bool:
+        return self.safelink_env.lower() == "production"
+
+    @property
+    def operator_auth_required(self) -> bool:
+        return self.is_production or self.safelink_require_operator_auth
+
+    @property
     def cors_origins_list(self) -> List[str]:
         return [o.strip() for o in self.safelink_cors_origins.split(",") if o.strip()]
 
     @property
     def allowed_device_keys(self) -> List[str]:
         return [k.strip() for k in self.safelink_device_api_key.split(",") if k.strip()]
+
+    def validate_production_secrets(self) -> None:
+        if not self.is_production:
+            return
+        insecure_defaults = {"dev-device-key-change-me", "dev-operator-key-change-me", ""}
+        if any(k in insecure_defaults for k in self.allowed_device_keys):
+            raise RuntimeError("SAFELINK_DEVICE_API_KEY must be set to a strong secret in production.")
+        if self.safelink_operator_api_key in insecure_defaults:
+            raise RuntimeError("SAFELINK_OPERATOR_API_KEY must be set to a strong secret in production.")
 
 
 @lru_cache

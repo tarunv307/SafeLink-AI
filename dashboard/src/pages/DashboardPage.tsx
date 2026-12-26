@@ -70,9 +70,14 @@ export const DashboardPage: React.FC = () => {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-sm text-[var(--alert-text)]">
-          Backend connection error: {error}. Verify FastAPI is running and{" "}
-          <code className="font-mono">VITE_API_BASE_URL</code> is configured.
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-sm text-[var(--alert-text)]">
+          <span>
+            Backend connection error: {error}. Verify FastAPI is running and{" "}
+            <code className="font-mono">VITE_API_BASE_URL</code> is configured.
+          </span>
+          <Link to="/settings" className="font-mono text-xs font-semibold underline">
+            Configure Operator Auth →
+          </Link>
         </div>
       )}
 
@@ -245,14 +250,14 @@ export const DashboardPage: React.FC = () => {
             </h2>
             <div className="mt-3 grid grid-cols-2 gap-2.5 text-xs">
               {[
-                ["MPU6050 IMU", (primaryDevice?.hardware?.mpu6050 as string) || "OFFLINE"],
-                ["NEO-6M GPS", (primaryDevice?.hardware?.neo6m as string) || "OFFLINE"],
-                ["RA-02 LoRa", (primaryDevice?.hardware?.ra02 as string) || "OFFLINE"],
+                ["MPU6050 IMU", (primaryDevice?.hardware?.mpu6050 as string) || (anyDeviceOnline ? "UNKNOWN" : "OFFLINE")],
+                ["NEO-6M GPS", (primaryDevice?.hardware?.neo6m as string) || (anyDeviceOnline ? "UNKNOWN" : "OFFLINE")],
+                ["RA-02 LoRa", (primaryDevice?.hardware?.ra02 as string) || (anyDeviceOnline ? "UNKNOWN" : "OFFLINE")],
                 [
                   "Backend Storage",
                   health?.firebase_connected
                     ? "FIREBASE_RTDB"
-                    : health?.storage_mode?.toUpperCase() || "OFFLINE",
+                    : health?.storage_mode?.toUpperCase() || "UNKNOWN",
                 ],
               ].map(([label, state]) => (
                 <div key={label} className="rounded-xl border border-[var(--border-subtle)] p-3">

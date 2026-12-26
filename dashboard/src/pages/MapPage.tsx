@@ -4,6 +4,7 @@ import { AlertTriangle, MapPin, Navigation, Radio, RefreshCw } from "lucide-reac
 import { Link } from "react-router-dom";
 import { StatusBadge } from "../components/StatusBadge";
 import { useSafeLinkData } from "../hooks/useSafeLinkData";
+import type { DataOrigin } from "../types/safelink";
 
 interface MapPoint {
   id: string;
@@ -12,11 +13,18 @@ interface MapPoint {
   lat: number;
   lng: number;
   timestamp: string;
-  origin: string;
+  origin: DataOrigin;
   title: string;
   satellites?: number | null;
   hdop?: number | null;
 }
+
+const ORIGIN_COLORS: Record<DataOrigin, string> = {
+  LIVE: "#14B8A6",
+  TEST: "#0284C7",
+  SIMULATED: "#D97706",
+  OFFLINE: "#64748B",
+};
 
 export const MapPage: React.FC = () => {
   const { devices, events, gateways, trails, error, lastUpdated, streamConnected, refresh } =
@@ -26,10 +34,11 @@ export const MapPage: React.FC = () => {
   const layerGroupRef = useRef<L.LayerGroup | null>(null);
   const hasAutoFittedRef = useRef(false);
 
+  const [originFilter, setOriginFilter] = useState<DataOrigin | "ALL">("ALL");
   const [selectedPoint, setSelectedPoint] = useState<MapPoint | null>(null);
   const [tileStatus, setTileStatus] = useState<"loading" | "ready" | "error">("loading");
 
-  const validPoints = useMemo<MapPoint[]>(() => {
+  const allValidPoints = useMemo<MapPoint[]>(() => {
     const pts: MapPoint[] = [];
     for (const d of devices) {
       if (d.gps?.valid && d.gps.latitude != null && d.gps.longitude != null) {
@@ -66,12 +75,17 @@ export const MapPage: React.FC = () => {
     return pts;
   }, [devices, events]);
 
+  const validPoints = useMemo<MapPoint[]>(
+    () =>
+      originFilter === "ALL"
+        ? allValidPoints
+        : allValidPoints.filter((p) => p.origin === originFilter),
+    [allValidPoints, originFilter]
+  );
+
   useEffect(() => {
     if (!mapContainerRef.current || mapRef.current) return;
-    const map = L.map(mapContainerRef.current, {
-      center: [20, 0],
-      zoom: 2,
-    });
+    const map = L.map(mapContainerRef.current, { center: [20, 0], zoom: 2 });
     const tiles = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: "&copy; OpenStreetMap contributors",
       maxZoom: 19,
@@ -98,31 +112,41 @@ export const MapPage: React.FC = () => {
     if (!map || !group) return;
 
     group.clearLayers();
-    if (validPoints.length === 0) return;
 
-    // Draw GPS movement trail polylines when sequential coordinates exist
+    // Draw GPS movement trail polylines STRICTLY separated by (device_id, data_origin)
     Object.entries(trails).forEach(([devId, pts]) => {
-      if (pts.length >= 2) {
-        const latLngs = pts.map((p) => [p.latitude, p.longitude] as L.LatLngExpression);
-        L.polyline(latLngs, {
-          color: "#0284C7",
-          weight: 3,
-          opacity: 0.75,
-          dashArray: "6 4",
-        })
-          .bindTooltip(`${devId} GPS Trail (${pts.length} fixes)`)
-          .addTo(group);
+      const byOrigin: Record<string, Array<[number, number]>> = {};
+      for (const p of pts) {
+        if (originFilter !== "ALL" && p.data_origin !== originFilter) continue;
+        byOrigin[p.data_origin] = byOrigin[p.data_origin] || [];
+        byOrigin[p.data_origin].push([p.latitude, p.longitude]);
       }
+      Object.entries(byOrigin).forEach(([orig, latLngs]) => {
+        if (latLngs.length >= 2) {
+          const color = ORIGIN_COLORS[orig as DataOrigin] || ORIGIN_COLORS.OFFLINE;
+          L.polyline(latLngs, {
+            color,
+            weight: orig === "LIVE" ? 4 : 2.5,
+            opacity: 0.8,
+            dashArray: orig === "LIVE" ? undefined : "6 4",
+          })
+            .bindTooltip(`${devId} [${orig}] Trail (${latLngs.length} fixes)`)
+            .addTo(group);
+        }
+      });
     });
 
     const bounds: L.LatLngExpression[] = [];
     for (const pt of validPoints) {
-      const color = pt.kind === "EVENT" ? "#FF4757" : "#00D9FF";
+      const color =
+        pt.kind === "EVENT" && pt.origin === "LIVE"
+          ? "#EF4444"
+          : ORIGIN_COLORS[pt.origin] || ORIGIN_COLORS.OFFLINE;
       const marker = L.circleMarker([pt.lat, pt.lng], {
         radius: pt.kind === "EVENT" ? 10 : 8,
         color,
         fillColor: color,
-        fillOpacity: 0.75,
+        fillOpacity: 0.78,
         weight: 2,
       });
       marker.bindTooltip(`${pt.title} [${pt.origin}]`);
@@ -131,18 +155,18 @@ export const MapPage: React.FC = () => {
       bounds.push([pt.lat, pt.lng]);
     }
 
-    if (!hasAutoFittedRef.current) {
+    if (bounds.length > 0 && !hasAutoFittedRef.current) {
       hasAutoFittedRef.current = true;
       if (bounds.length === 1) {
         map.setView(bounds[0], 15);
-      } else if (bounds.length > 1) {
+      } else {
         map.fitBounds(L.latLngBounds(bounds), { padding: [45, 45] });
       }
     }
-  }, [validPoints, trails]);
+  }, [validPoints, trails, originFilter]);
 
   const primaryGw = gateways[0] || null;
-  const anyGpsValid = validPoints.length > 0;
+  const anyGpsValid = allValidPoints.length > 0;
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
@@ -156,7 +180,7 @@ export const MapPage: React.FC = () => {
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <StatusBadge label={streamConnected ? "ONLINE" : "OFFLINE"} pulse={streamConnected} />
+          <StatusBadge label={streamConnected ? "ONLINE" : "UNKNOWN"} pulse={streamConnected} />
           <span className="font-mono text-xs text-[var(--text-muted)]">
             {lastUpdated ? `Sync: ${lastUpdated.toLocaleTimeString()}` : "Syncing..."}
           </span>
@@ -171,14 +195,45 @@ export const MapPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Live Map Telemetry & Connection Strip */}
+      {/* Origin Separation Filter Bar & Legend */}
+      <div className="surface-panel flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {(["ALL", "LIVE", "TEST", "SIMULATED", "OFFLINE"] as const).map((orig) => (
+            <button
+              key={orig}
+              type="button"
+              onClick={() => setOriginFilter(orig)}
+              className={`rounded-lg px-2.5 py-1 font-mono text-[11px] font-semibold transition ${
+                originFilter === orig
+                  ? "btn-primary"
+                  : "border border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              {orig}
+            </button>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-[var(--text-muted)]">
+          {(["LIVE", "TEST", "SIMULATED", "OFFLINE"] as DataOrigin[]).map((orig) => (
+            <span key={orig} className="inline-flex items-center gap-1.5">
+              <span
+                className="h-2.5 w-2.5 rounded-full"
+                style={{ backgroundColor: ORIGIN_COLORS[orig] }}
+              />
+              {orig}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* Telemetry & Connection Strip */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="surface-panel rounded-xl p-3.5">
           <div className="text-[11px] font-mono uppercase text-[var(--text-muted)]">
-            Backend Stream
+            Backend Sync
           </div>
           <div className="mt-1 font-display text-sm font-bold text-[var(--text-primary)]">
-            {error ? "BACKEND ERROR" : streamConnected ? "SSE LIVE STREAM" : "POLLING ACTIVE"}
+            {error ? "AUTH / API ERROR" : streamConnected ? "SSE LIVE STREAM" : "REST POLLING"}
           </div>
         </div>
         <div className="surface-panel rounded-xl p-3.5">
@@ -186,7 +241,7 @@ export const MapPage: React.FC = () => {
             NEO-6M GPS Validity
           </div>
           <div className="mt-1 font-display text-sm font-bold text-[var(--text-primary)]">
-            {anyGpsValid ? `${validPoints.length} VALID FIX(ES)` : "NO VALID FIX"}
+            {anyGpsValid ? `${validPoints.length} SHOWN / ${allValidPoints.length} TOTAL` : "NO VALID FIX"}
           </div>
         </div>
         <div className="surface-panel rounded-xl p-3.5">
@@ -213,8 +268,11 @@ export const MapPage: React.FC = () => {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-xs text-[var(--alert-text)]">
-          API Error: {error}
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-xs text-[var(--alert-text)]">
+          <span>API Error: {error}</span>
+          <Link to="/settings" className="font-mono font-semibold underline">
+            Operator Auth Settings →
+          </Link>
         </div>
       )}
 
@@ -282,11 +340,11 @@ export const MapPage: React.FC = () => {
 
           <div className="space-y-2">
             <h3 className="font-mono text-xs font-semibold uppercase text-[var(--text-muted)]">
-              Recorded Locations
+              Recorded Locations ({originFilter})
             </h3>
             {validPoints.length === 0 ? (
               <p className="font-mono text-xs text-[var(--text-muted)]">
-                Awaiting valid NEO-6M GPS telemetry...
+                No matching GPS telemetry for {originFilter}.
               </p>
             ) : (
               validPoints.map((pt) => (

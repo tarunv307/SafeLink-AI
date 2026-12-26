@@ -1,8 +1,15 @@
 import React, { useState } from "react";
-import { CheckCircle2, Moon, Radio, Server, Sun } from "lucide-react";
+import { CheckCircle2, Lock, Moon, Radio, Server, Sun } from "lucide-react";
 import { StatusBadge } from "../components/StatusBadge";
 import { useTheme } from "../hooks/useTheme";
-import { safelinkApi } from "../services/api";
+import {
+  clearOperatorSession,
+  getSessionOperatorKey,
+  hasOperatorCredentials,
+  safelinkApi,
+  setSessionBearerToken,
+  setSessionOperatorKey,
+} from "../services/api";
 
 export const SettingsPage: React.FC = () => {
   const { theme, setTheme } = useTheme();
@@ -12,6 +19,9 @@ export const SettingsPage: React.FC = () => {
   const [gatewayId, setGatewayId] = useState(
     () => window.localStorage.getItem("safelink-gateway-id") || "SL-GW-01"
   );
+  const [operatorKeyInput, setOperatorKeyInput] = useState(() => getSessionOperatorKey());
+  const [bearerInput, setBearerInput] = useState("");
+  const [authSavedMsg, setAuthSavedMsg] = useState<string | null>(null);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
   const [healthStatus, setHealthStatus] = useState<string | null>(null);
 
@@ -123,6 +133,83 @@ export const SettingsPage: React.FC = () => {
           )}
         </div>
       </form>
+
+      {/* Operator Authentication (Runtime Session Storage Only) */}
+      <div className="surface-panel space-y-4 rounded-2xl p-6">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Lock className="h-4 w-4 text-[var(--accent-text)]" />
+            <h2 className="font-display text-lg font-bold text-[var(--text-primary)]">
+              Operator Authentication (Session Only)
+            </h2>
+          </div>
+          <StatusBadge label={hasOperatorCredentials() ? "ONLINE" : "UNKNOWN"} />
+        </div>
+        <p className="text-xs text-[var(--text-muted)]">
+          Required when backend runs in production or with{" "}
+          <code className="font-mono">SAFELINK_REQUIRE_OPERATOR_AUTH=true</code>. Credentials are
+          kept only in browser <code className="font-mono">sessionStorage</code> and never bundled
+          into the frontend build.
+        </p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="cfg-opkey" className="block text-xs font-medium text-[var(--text-muted)]">
+              Operator API Key (X-Operator-Key)
+            </label>
+            <input
+              id="cfg-opkey"
+              type="password"
+              autoComplete="off"
+              value={operatorKeyInput}
+              onChange={(e) => setOperatorKeyInput(e.target.value)}
+              placeholder="Enter operator key at runtime"
+              className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-transparent px-3 py-2 font-mono text-xs text-[var(--text-primary)]"
+            />
+          </div>
+          <div>
+            <label htmlFor="cfg-bearer" className="block text-xs font-medium text-[var(--text-muted)]">
+              Firebase ID Token (Bearer, optional)
+            </label>
+            <input
+              id="cfg-bearer"
+              type="password"
+              autoComplete="off"
+              value={bearerInput}
+              onChange={(e) => setBearerInput(e.target.value)}
+              placeholder="Paste Firebase ID token"
+              className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-transparent px-3 py-2 font-mono text-xs text-[var(--text-primary)]"
+            />
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              setSessionOperatorKey(operatorKeyInput);
+              setSessionBearerToken(bearerInput);
+              setAuthSavedMsg("Session credentials saved (cleared when tab closes).");
+            }}
+            className="btn-primary rounded-xl px-4 py-2 text-xs font-semibold"
+          >
+            Save Session Credentials
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              clearOperatorSession();
+              setOperatorKeyInput("");
+              setBearerInput("");
+              setAuthSavedMsg("Session credentials cleared.");
+            }}
+            className="surface-panel rounded-xl px-4 py-2 text-xs font-semibold text-[var(--text-primary)]"
+          >
+            Clear Session
+          </button>
+          {authSavedMsg && (
+            <span className="font-mono text-xs text-[var(--success-text)]">{authSavedMsg}</span>
+          )}
+        </div>
+      </div>
 
       {/* Connection Settings */}
       <div className="surface-panel space-y-4 rounded-2xl p-6">

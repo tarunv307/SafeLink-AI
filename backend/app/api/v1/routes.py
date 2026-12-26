@@ -40,11 +40,14 @@ def create_v1_router(get_service_fn: Any, get_start_time_fn: Any) -> APIRouter:
         )
 
     @router.get("/devices", response_model=List[DeviceOut], tags=["Devices"])
-    async def list_devices() -> List[DeviceOut]:
+    async def list_devices(_op: str = Depends(verify_operator_key)) -> List[DeviceOut]:
         return get_service_fn().list_devices()
 
     @router.get("/devices/{device_id}", response_model=DeviceOut, tags=["Devices"])
-    async def get_device(device_id: str) -> DeviceOut:
+    async def get_device(
+        device_id: str,
+        _op: str = Depends(verify_operator_key),
+    ) -> DeviceOut:
         device = get_service_fn().get_device(device_id)
         if not device:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Device not found")
@@ -77,11 +80,15 @@ def create_v1_router(get_service_fn: Any, get_start_time_fn: Any) -> APIRouter:
     async def list_events(
         data_origin: Optional[DataOrigin] = Query(default=None),
         device_id: Optional[str] = Query(default=None),
+        _op: str = Depends(verify_operator_key),
     ) -> List[EventOut]:
         return get_service_fn().list_events(data_origin=data_origin, device_id=device_id)
 
     @router.get("/events/{event_id}", response_model=EventOut, tags=["Events"])
-    async def get_event(event_id: str) -> EventOut:
+    async def get_event(
+        event_id: str,
+        _op: str = Depends(verify_operator_key),
+    ) -> EventOut:
         event = get_service_fn().get_event(event_id)
         if not event:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
@@ -99,23 +106,36 @@ def create_v1_router(get_service_fn: Any, get_start_time_fn: Any) -> APIRouter:
         return event
 
     @router.get("/gateway/status", response_model=List[GatewayStatusOut], tags=["Network"])
-    async def gateway_status() -> List[GatewayStatusOut]:
+    async def gateway_status(
+        _op: str = Depends(verify_operator_key),
+    ) -> List[GatewayStatusOut]:
         return get_service_fn().get_gateway_status()
 
     @router.get("/network/status", response_model=NetworkStatusOut, tags=["Network"])
-    async def network_status() -> NetworkStatusOut:
+    async def network_status(
+        _op: str = Depends(verify_operator_key),
+    ) -> NetworkStatusOut:
         return get_service_fn().get_network_status()
 
     @router.get("/logs", tags=["System"])
-    async def get_logs(limit: int = Query(default=50, ge=1, le=200)) -> List[Dict[str, Any]]:
+    async def get_logs(
+        limit: int = Query(default=50, ge=1, le=200),
+        _op: str = Depends(verify_operator_key),
+    ) -> List[Dict[str, Any]]:
         return get_service_fn().get_logs(limit=limit)
 
     @router.get("/gps/trail", tags=["Network"])
-    async def get_gps_trails() -> Dict[str, List[Dict[str, Any]]]:
-        return get_service_fn().get_gps_trails()
+    async def get_gps_trails(
+        data_origin: Optional[DataOrigin] = Query(default=None),
+        _op: str = Depends(verify_operator_key),
+    ) -> Dict[str, List[Dict[str, Any]]]:
+        return get_service_fn().get_gps_trails(data_origin=data_origin)
 
     @router.get("/stream", tags=["System"])
-    async def stream_updates(request: Request) -> StreamingResponse:
+    async def stream_updates(
+        request: Request,
+        _op: str = Depends(verify_operator_key),
+    ) -> StreamingResponse:
         async def event_generator():
             svc = get_service_fn()
             last_rev = -1

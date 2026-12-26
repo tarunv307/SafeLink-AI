@@ -10,6 +10,7 @@ from app.services.event_service import SafeLinkService
 from app.services.firebase_service import StorageBackend
 
 settings = get_settings()
+settings.validate_production_secrets()
 logger = configure_logging(settings.safelink_log_level)
 
 _start_time = datetime.now(timezone.utc)

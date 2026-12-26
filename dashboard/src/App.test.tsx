@@ -131,4 +131,37 @@ describe("SafeLink AI Dashboard & Navigation", () => {
       expect(screen.getAllByText(/SIMULATED/i).length).toBeGreaterThan(0);
     });
   });
+
+  it("reports UNKNOWN instead of assumed CONNECTED/READY when telemetry omits hardware fields", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation((input) => {
+      const url = String(input);
+      let payload: unknown = [];
+      if (url.endsWith("/devices")) {
+        payload = [
+          {
+            device_id: "SL-PARTIAL-01",
+            status: "ONLINE",
+            data_origin: "LIVE",
+            last_seen: new Date().toISOString(),
+            hardware: {},
+          },
+        ];
+      }
+      return Promise.resolve(
+        new Response(JSON.stringify(payload), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        })
+      );
+    });
+    window.history.pushState({}, "", "/hardware");
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getAllByText("UNKNOWN").length).toBeGreaterThan(0);
+      expect(screen.queryByText("CONNECTED")).not.toBeInTheDocument();
+      expect(screen.queryByText("STANDBY")).not.toBeInTheDocument();
+      expect(screen.queryByText("READY")).not.toBeInTheDocument();
+    });
+  });
 });

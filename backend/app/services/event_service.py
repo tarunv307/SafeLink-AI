@@ -377,9 +377,18 @@ class SafeLinkService:
             pts = pts[-30:]
         self.storage.set_item("gps_trail", device_id, {"points": pts})
 
-    def get_gps_trails(self) -> Dict[str, List[Dict[str, Any]]]:
+    def get_gps_trails(self, data_origin: Optional[DataOrigin] = None) -> Dict[str, List[Dict[str, Any]]]:
         raw = self.storage.get_collection("gps_trail")
-        return {dev_id: val.get("points", []) for dev_id, val in raw.items() if isinstance(val, dict)}
+        out: Dict[str, List[Dict[str, Any]]] = {}
+        for dev_id, val in raw.items():
+            if not isinstance(val, dict):
+                continue
+            pts = list(val.get("points", []))
+            if data_origin is not None:
+                pts = [p for p in pts if p.get("data_origin") == data_origin.value]
+            if pts:
+                out[dev_id] = pts
+        return out
 
     def get_logs(self, limit: int = 50) -> List[Dict[str, Any]]:
         return self.storage.get_logs(limit=limit)

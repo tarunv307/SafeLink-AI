@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { safelinkApi } from "../services/api";
+import { hasOperatorCredentials, safelinkApi } from "../services/api";
 import type {
   GatewayStatus,
   NetworkStatus,
@@ -74,7 +74,9 @@ export function useSafeLinkData(pollIntervalMs = 5000): SafeLinkSnapshot {
   useEffect(() => {
     void refresh();
     let es: EventSource | null = null;
-    if (typeof EventSource !== "undefined") {
+    // Standard browser EventSource cannot attach Authorization / X-Operator-Key headers,
+    // so authenticated sessions use authenticated REST polling instead of exposing keys in URLs.
+    if (typeof EventSource !== "undefined" && !hasOperatorCredentials()) {
       try {
         es = new EventSource(`${safelinkApi.baseUrl}/api/v1/stream`);
         es.onopen = () => setStreamConnected(true);
@@ -85,6 +87,8 @@ export function useSafeLinkData(pollIntervalMs = 5000): SafeLinkSnapshot {
       } catch {
         setStreamConnected(false);
       }
+    } else {
+      setStreamConnected(false);
     }
     const timer =
       pollIntervalMs > 0 ? window.setInterval(() => void refresh(), pollIntervalMs) : null;

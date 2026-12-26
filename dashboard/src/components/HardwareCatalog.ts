@@ -108,9 +108,9 @@ export const HARDWARE_COMPONENTS: HardwareComponentSpec[] = [
     pins: "Parallel L pair -> OUT1/OUT2 | Parallel R pair -> OUT3/OUT4",
     specs: [
       "4 identical geared DC motors with high-grip rover tires",
-      "Symmetric skid-steer drivetrain",
+      "Dual-channel parallel 4WD skid-steer (LF+LR on OUT1/2, RF+RR on OUT3/4)",
     ],
-    integrationNote: "Halted automatically when an impact/rollover or manual SOS occurs.",
+    integrationNote: "Matches firmware/accident-node/src/main.cpp (ENA=32, IN1=33, IN2=25, IN3=26, IN4=13, ENB=4).",
   },
   {
     id: "push_button",

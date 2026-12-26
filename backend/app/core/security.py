@@ -8,6 +8,14 @@ from fastapi import Header, HTTPException, Request, status
 
 from app.core.config import get_settings
 
+try:
+    from firebase_admin import auth as firebase_auth  # type: ignore
+
+    FIREBASE_AUTH_AVAILABLE = True
+except ImportError:
+    firebase_auth = None  # type: ignore
+    FIREBASE_AUTH_AVAILABLE = False
+
 
 class SlidingWindowRateLimiter:
     """Thread-safe in-memory sliding-window rate limiter per client IP."""
@@ -63,18 +71,51 @@ async def verify_device_key(
     )
 
 
+def _verify_firebase_bearer(authorization: str | None) -> str | None:
+    if not authorization or not authorization.lower().startswith("bearer "):
+        return None
+    token = authorization.split(" ", 1)[1].strip()
+    if not token or not FIREBASE_AUTH_AVAILABLE:
+        return None
+    try:
+        decoded = firebase_auth.verify_id_token(token)
+        uid = decoded.get("uid") or decoded.get("email")
+        return f"firebase:{uid}" if uid else None
+    except Exception:
+        return None
+
+
 async def verify_operator_key(
     x_operator_key: str | None = Header(default=None, alias="X-Operator-Key"),
+    authorization: str | None = Header(default=None, alias="Authorization"),
 ) -> str:
-    """Optional operator guard for dashboard administrative/acknowledge actions."""
+    """Authenticate operators on sensitive read/write endpoints.
+
+    Supports either:
+      - Firebase ID token via `Authorization: Bearer <token>`
+      - Server-side `X-Operator-Key` header (never bundled in frontend builds)
+    Enforced unconditionally when SAFELINK_ENV=production or
+    SAFELINK_REQUIRE_OPERATOR_AUTH=true.
+    """
     settings = get_settings()
-    if not settings.safelink_require_operator_auth:
+    if not settings.operator_auth_required:
         return "operator-dev"
-    if not x_operator_key or not hmac.compare_digest(
+
+    fb_user = _verify_firebase_bearer(authorization)
+    if fb_user:
+        return fb_user
+
+    if x_operator_key and hmac.compare_digest(
         x_operator_key, settings.safelink_operator_api_key
     ):
+        return "operator-authenticated"
+
+    if not x_operator_key and not authorization:
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Valid X-Operator-Key required for this action.",
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Operator authentication required (X-Operator-Key or Bearer token).",
         )
-    return "operator-authenticated"
+    raise HTTPException(
+        status_code=status.HTTP_403_FORBIDDEN,
+        detail="Invalid operator credentials.",
+    )

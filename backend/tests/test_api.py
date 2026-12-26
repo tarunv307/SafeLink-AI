@@ -158,3 +158,35 @@ def test_test_event_and_acknowledge_flow(client: TestClient):
     ack_evt = ack_res.json()
     assert ack_evt["verification_status"] == "ACKNOWLEDGED"
     assert ack_evt["acknowledged_by"] == "Operator-1"
+
+
+def test_operator_auth_protects_sensitive_endpoints(client: TestClient, monkeypatch):
+    settings = get_settings()
+    monkeypatch.setattr(settings, "safelink_require_operator_auth", True)
+
+    # Health check stays public for deployment monitors
+    assert client.get("/api/v1/health").status_code == 200
+
+    protected_paths = [
+        "/api/v1/devices",
+        "/api/v1/events",
+        "/api/v1/gateway/status",
+        "/api/v1/network/status",
+        "/api/v1/logs",
+        "/api/v1/gps/trail",
+    ]
+    for path in protected_paths:
+        assert client.get(path).status_code == 401
+        assert client.get(path, headers={"X-Operator-Key": "wrong"}).status_code == 403
+        assert (
+            client.get(path, headers={"X-Operator-Key": settings.safelink_operator_api_key}).status_code
+            == 200
+        )
+
+
+def test_production_rejects_default_placeholder_secrets(monkeypatch):
+    from app.core.config import Settings
+
+    s = Settings(safelink_env="production")
+    with pytest.raises(RuntimeError):
+        s.validate_production_secrets()

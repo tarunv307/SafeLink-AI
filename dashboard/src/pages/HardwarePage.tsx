@@ -31,12 +31,30 @@ export const HardwarePage: React.FC = () => {
   const getComponentConnectionStatus = (id: string): string => {
     if (!deviceOnline || !primaryDevice) return "OFFLINE";
     const hw = primaryDevice.hardware || {};
-    if (id === "mpu6050") return String(hw.mpu6050 || "CONNECTED");
-    if (id === "neo6m") return String(hw.neo6m || "CONNECTED");
-    if (id === "ra02") return String(hw.ra02 || "CONNECTED");
-    if (id === "buzzer") return hw.buzzer_active ? "ACTIVE" : "STANDBY";
-    if (id === "l298n" || id === "motors") return hw.motors_halted ? "HALTED" : "READY";
-    return "ONLINE";
+    if (id === "mpu6050") {
+      return typeof hw.mpu6050 === "string" && hw.mpu6050.trim() ? hw.mpu6050 : "UNKNOWN";
+    }
+    if (id === "neo6m") {
+      return typeof hw.neo6m === "string" && hw.neo6m.trim() ? hw.neo6m : "UNKNOWN";
+    }
+    if (id === "ra02") {
+      return typeof hw.ra02 === "string" && hw.ra02.trim() ? hw.ra02 : "UNKNOWN";
+    }
+    if (id === "buzzer") {
+      if (typeof hw.buzzer_active !== "boolean") return "UNKNOWN";
+      return hw.buzzer_active ? "ACTIVE" : "STANDBY";
+    }
+    if (id === "l298n" || id === "motors") {
+      if (typeof hw.motors_halted !== "boolean") return "UNKNOWN";
+      return hw.motors_halted ? "HALTED" : "READY";
+    }
+    if (id === "esp32") {
+      return typeof hw.esp32 === "string" && hw.esp32.trim() ? hw.esp32 : "UNKNOWN";
+    }
+    if (id === "push_button") {
+      return typeof hw.push_button === "string" && hw.push_button.trim() ? hw.push_button : "UNKNOWN";
+    }
+    return "UNKNOWN";
   };
 
   return (
