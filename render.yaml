@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: safelink-ai-backend
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: SAFELINK_ENV
+        value: production
+      - key: SAFELINK_STORAGE_MODE
+        value: firebase
+      - key: SAFELINK_CORS_ORIGINS
+        sync: false
+      - key: SAFELINK_DEVICE_API_KEY
+        sync: false
+      - key: SAFELINK_OPERATOR_API_KEY
+        sync: false
+      - key: SAFELINK_REQUIRE_OPERATOR_AUTH
+        value: "true"
+      - key: FIREBASE_DATABASE_URL
+        sync: false
+      - key: FIREBASE_SERVICE_ACCOUNT_JSON
+        sync: false

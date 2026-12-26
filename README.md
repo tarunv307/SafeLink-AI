@@ -140,13 +140,13 @@ SafeLink-AI/
 ## Implementation Progress
 
 - [x] **Phase 1:** Repository and project foundation
-- [ ] **Phase 2:** Hardware architecture and individual module testing
-- [ ] **Phase 3:** ESP32 firmware and LoRa communication
-- [ ] **Phase 4:** FastAPI backend and Firebase integration
-- [ ] **Phase 5:** Premium 3D website, `.glb` assets, and dashboard
-- [ ] **Phase 6:** AI-assisted event classification and testing
-- [ ] **Phase 7:** Complete system integration
-- [ ] **Phase 8:** Production deployment configuration and documentation
+- [x] **Phase 2:** Hardware architecture and individual module testing (bench-test sketches & schematics complete; physical bench run pending hardware attachment)
+- [x] **Phase 3:** ESP32 firmware and LoRa communication (accident-node, lora-gateway, optional lora-relay implemented; PlatformIO flash pending hardware)
+- [x] **Phase 4:** FastAPI backend and Firebase integration (`database.rules.json`, Firebase Admin SDK adapter + local test store verified)
+- [x] **Phase 5:** Premium 3D website, `.glb` assets, and dashboard (10 `.glb` models, `.webp` renders, 7 routes, Vitest + Vite production build verified)
+- [x] **Phase 6:** AI-assisted event classification and testing (trained on synthetic kinematic benchmark; real crash field dataset pending)
+- [x] **Phase 7:** Complete system integration (`tests/integration` & `demo/simulate_bench_gateway.py` verified)
+- [x] **Phase 8:** Production deployment configuration and documentation (`vercel.json`, `render.yaml`, `docs/`; live cloud URLs pending user credentials)
 
 ## Setup Instructions
 
