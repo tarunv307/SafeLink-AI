@@ -1,0 +1,64 @@
+{
+  "dataset": "imu_benchmark.csv",
+  "dataset_origin": "SIMULATED_TRAINING_BENCHMARK",
+  "train_samples": 675,
+  "test_samples": 225,
+  "macro_precision": 1.0,
+  "macro_recall": 1.0,
+  "macro_f1": 1.0,
+  "labels": [
+    "ANOMALOUS_IMPACT_OR_ROLLOVER",
+    "ELEVATED_MOTION",
+    "NORMAL_MOTION"
+  ],
+  "confusion_matrix": [
+    [
+      75,
+      0,
+      0
+    ],
+    [
+      0,
+      75,
+      0
+    ],
+    [
+      0,
+      0,
+      75
+    ]
+  ],
+  "per_class": {
+    "ANOMALOUS_IMPACT_OR_ROLLOVER": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 75.0
+    },
+    "ELEVATED_MOTION": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 75.0
+    },
+    "NORMAL_MOTION": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 75.0
+    },
+    "accuracy": 1.0,
+    "macro avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 225.0
+    },
+    "weighted avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 225.0
+    }
+  }
+}
