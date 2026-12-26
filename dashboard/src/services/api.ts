@@ -64,6 +64,12 @@ export const safelinkApi = {
     return requestJson<SystemLogEntry[]>(`/logs?limit=${limit}`);
   },
 
+  getGpsTrails(): Promise<
+    Record<string, Array<{ latitude: number; longitude: number; timestamp: string; data_origin: string }>>
+  > {
+    return requestJson("/gps/trail");
+  },
+
   createTestEvent(payload: {
     device_id: string;
     event_type: "MANUAL_TEST" | "IMPACT_ALERT" | "ROLLOVER_ALERT";

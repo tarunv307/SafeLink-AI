@@ -2,15 +2,15 @@ import React from "react";
 import type { DataOrigin, VerificationStatus } from "../types/safelink";
 
 const BADGE_STYLES: Record<string, string> = {
-  LIVE: "bg-[#16C7C2]/15 text-[#16C7C2] border-[#16C7C2]/40",
-  ONLINE: "bg-[#16C7C2]/15 text-[#16C7C2] border-[#16C7C2]/40",
-  TEST: "bg-[#00D9FF]/15 text-[#00D9FF] border-[#00D9FF]/40",
-  TEST_EVENT: "bg-[#00D9FF]/15 text-[#00D9FF] border-[#00D9FF]/40",
-  SIMULATED: "bg-amber-500/15 text-amber-400 border-amber-500/40",
-  OFFLINE: "bg-slate-500/15 text-[#A8B5C7] border-slate-500/35",
-  DEVICE_OFFLINE: "bg-slate-500/15 text-[#A8B5C7] border-slate-500/35",
-  UNVERIFIED: "bg-[#FF4757]/15 text-[#FF4757] border-[#FF4757]/40",
-  ACKNOWLEDGED: "bg-emerald-500/15 text-emerald-400 border-emerald-500/40",
+  LIVE: "bg-teal-500/15 text-teal-700 border-teal-600/35 dark:bg-[#16C7C2]/15 dark:text-[#16C7C2] dark:border-[#16C7C2]/40",
+  ONLINE: "bg-teal-500/15 text-teal-700 border-teal-600/35 dark:bg-[#16C7C2]/15 dark:text-[#16C7C2] dark:border-[#16C7C2]/40",
+  TEST: "bg-sky-500/15 text-sky-700 border-sky-600/35 dark:bg-[#00D9FF]/15 dark:text-[#00D9FF] dark:border-[#00D9FF]/40",
+  TEST_EVENT: "bg-sky-500/15 text-sky-700 border-sky-600/35 dark:bg-[#00D9FF]/15 dark:text-[#00D9FF] dark:border-[#00D9FF]/40",
+  SIMULATED: "bg-amber-500/15 text-amber-800 border-amber-600/35 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/40",
+  OFFLINE: "bg-slate-500/15 text-slate-700 border-slate-400/40 dark:bg-slate-500/15 dark:text-[#A8B5C7] dark:border-slate-500/35",
+  DEVICE_OFFLINE: "bg-slate-500/15 text-slate-700 border-slate-400/40 dark:bg-slate-500/15 dark:text-[#A8B5C7] dark:border-slate-500/35",
+  UNVERIFIED: "bg-red-500/15 text-red-700 border-red-600/35 dark:bg-[#FF4757]/15 dark:text-[#FF4757] dark:border-[#FF4757]/40",
+  ACKNOWLEDGED: "bg-emerald-500/15 text-emerald-700 border-emerald-600/35 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/40",
 };
 
 interface StatusBadgeProps {

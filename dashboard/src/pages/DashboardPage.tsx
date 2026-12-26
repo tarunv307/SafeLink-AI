@@ -1,7 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import {
-  Activity,
   Battery,
   Cpu,
   MapPin,
@@ -20,8 +19,10 @@ import {
 } from "recharts";
 import { StatusBadge } from "../components/StatusBadge";
 import { useSafeLinkData } from "../hooks/useSafeLinkData";
+import { useTheme } from "../hooks/useTheme";
 
 export const DashboardPage: React.FC = () => {
+  const { theme } = useTheme();
   const { health, devices, events, gateways, network, logs, loading, error, lastUpdated, refresh } =
     useSafeLinkData(5000);
 
@@ -38,14 +39,16 @@ export const DashboardPage: React.FC = () => {
     { name: "SIMULATED", count: events.filter((e) => e.data_origin === "SIMULATED").length },
   ];
 
+  const isDark = theme === "dark";
+
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="font-mono text-xs uppercase tracking-widest text-[#00D9FF]">
+          <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--accent-text)]">
             Live Monitoring Dashboard
           </p>
-          <h1 className="font-display text-2xl font-bold sm:text-3xl">
+          <h1 className="font-display text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
             System Telemetry &amp; Status
           </h1>
         </div>
@@ -58,7 +61,7 @@ export const DashboardPage: React.FC = () => {
           <button
             type="button"
             onClick={() => void refresh()}
-            className="surface-panel inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition hover:border-[#00D9FF]/50"
+            className="surface-panel inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-soft-border)]"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
             Refresh
@@ -67,7 +70,7 @@ export const DashboardPage: React.FC = () => {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-[#FF4757]/40 bg-[#FF4757]/10 p-4 text-sm text-[#FF4757]">
+        <div className="rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-sm text-[var(--alert-text)]">
           Backend connection error: {error}. Verify FastAPI is running and{" "}
           <code className="font-mono">VITE_API_BASE_URL</code> is configured.
         </div>
@@ -78,10 +81,10 @@ export const DashboardPage: React.FC = () => {
         <div className="surface-panel rounded-2xl p-5">
           <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
             <span>Device Connection</span>
-            <Cpu className="h-4 w-4 text-[#00D9FF]" />
+            <Cpu className="h-4 w-4 text-[var(--accent-text)]" />
           </div>
-          <div className="mt-3 flex items-center justify-between">
-            <span className="font-display text-lg font-bold">
+          <div className="mt-3 flex items-center justify-between gap-2">
+            <span className="font-display text-lg font-bold text-[var(--text-primary)]">
               {anyDeviceOnline ? primaryDevice?.device_id : "DEVICE OFFLINE"}
             </span>
             <StatusBadge
@@ -100,10 +103,10 @@ export const DashboardPage: React.FC = () => {
         <div className="surface-panel rounded-2xl p-5">
           <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
             <span>LoRa Gateway</span>
-            <Radio className="h-4 w-4 text-[#00D9FF]" />
+            <Radio className="h-4 w-4 text-[var(--accent-text)]" />
           </div>
-          <div className="mt-3 flex items-center justify-between">
-            <span className="font-display text-lg font-bold">
+          <div className="mt-3 flex items-center justify-between gap-2">
+            <span className="font-display text-lg font-bold text-[var(--text-primary)]">
               {primaryGateway ? primaryGateway.gateway_id : "OFFLINE"}
             </span>
             <StatusBadge
@@ -122,11 +125,11 @@ export const DashboardPage: React.FC = () => {
         <div className="surface-panel rounded-2xl p-5">
           <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
             <span>GPS Location</span>
-            <MapPin className="h-4 w-4 text-[#00D9FF]" />
+            <MapPin className="h-4 w-4 text-[var(--accent-text)]" />
           </div>
           <div className="mt-3">
             {primaryDevice?.gps?.valid ? (
-              <div className="font-mono text-sm font-semibold text-[#16C7C2]">
+              <div className="font-mono text-sm font-semibold text-[var(--success-text)]">
                 {primaryDevice.gps.latitude?.toFixed(5)}, {primaryDevice.gps.longitude?.toFixed(5)}
               </div>
             ) : (
@@ -142,16 +145,16 @@ export const DashboardPage: React.FC = () => {
           </p>
         </div>
 
-        {/* 9. Battery Status (ONLY when real battery telemetry is available) */}
+        {/* 9. Battery Status */}
         <div className="surface-panel rounded-2xl p-5">
           <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
             <span>Battery Telemetry</span>
-            <Battery className="h-4 w-4 text-[#00D9FF]" />
+            <Battery className="h-4 w-4 text-[var(--accent-text)]" />
           </div>
           <div className="mt-3">
             {primaryDevice?.battery &&
             (primaryDevice.battery.percentage != null || primaryDevice.battery.voltage_v != null) ? (
-              <div className="font-display text-lg font-bold text-[#16C7C2]">
+              <div className="font-display text-lg font-bold text-[var(--success-text)]">
                 {primaryDevice.battery.percentage != null
                   ? `${primaryDevice.battery.percentage.toFixed(0)}%`
                   : `${primaryDevice.battery.voltage_v?.toFixed(2)} V`}
@@ -173,12 +176,17 @@ export const DashboardPage: React.FC = () => {
         <div className="surface-panel rounded-2xl p-6 lg:col-span-7">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="font-display text-lg font-bold">Accident Event Monitoring</h2>
+              <h2 className="font-display text-lg font-bold text-[var(--text-primary)]">
+                Accident Event Monitoring
+              </h2>
               <p className="text-xs text-[var(--text-muted)]">
                 Distinguishes LIVE, TEST, and SIMULATED records
               </p>
             </div>
-            <Link to="/events" className="text-xs font-semibold text-[#00D9FF] hover:underline">
+            <Link
+              to="/events"
+              className="text-xs font-semibold text-[var(--accent-text)] hover:underline"
+            >
               Manage Events →
             </Link>
           </div>
@@ -186,7 +194,9 @@ export const DashboardPage: React.FC = () => {
           {events.length === 0 ? (
             <div className="mt-6 rounded-xl border border-dashed border-[var(--border-subtle)] p-8 text-center">
               <ShieldAlert className="mx-auto h-8 w-8 text-[var(--text-muted)]" />
-              <p className="mt-2 font-mono text-sm font-semibold">NO VERIFIED EVENTS</p>
+              <p className="mt-2 font-mono text-sm font-semibold text-[var(--text-primary)]">
+                NO VERIFIED EVENTS
+              </p>
               <p className="mt-1 text-xs text-[var(--text-muted)]">
                 No live or test accident alerts have been recorded by the backend yet.
               </p>
@@ -200,7 +210,9 @@ export const DashboardPage: React.FC = () => {
                 >
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-bold">{evt.event_id}</span>
+                      <span className="font-mono text-xs font-bold text-[var(--text-primary)]">
+                        {evt.event_id}
+                      </span>
                       <StatusBadge label={evt.data_origin} />
                       <StatusBadge label={evt.verification_status} />
                     </div>
@@ -210,14 +222,14 @@ export const DashboardPage: React.FC = () => {
                     </p>
                   </div>
                   {evt.ai_assessment && (
-                    <span className="font-mono text-[11px] text-[#70E8FF]">
+                    <span className="font-mono text-[11px] font-medium text-[var(--accent-strong)]">
                       AI: {evt.ai_assessment.classification}
                     </span>
                   )}
                 </div>
               ))}
               {verifiedOrLiveEvents.length === 0 && (
-                <p className="font-mono text-xs text-[#00D9FF]">
+                <p className="font-mono text-xs text-[var(--accent-text)]">
                   Note: Only TEST/SIMULATED events present — NO VERIFIED LIVE EVENTS.
                 </p>
               )}
@@ -228,38 +240,58 @@ export const DashboardPage: React.FC = () => {
         {/* 6. Sensor Status & 7. Alert History Chart */}
         <div className="surface-panel space-y-5 rounded-2xl p-6 lg:col-span-5">
           <div>
-            <h2 className="font-display text-lg font-bold">Onboard Sensor &amp; Cloud Health</h2>
+            <h2 className="font-display text-lg font-bold text-[var(--text-primary)]">
+              Onboard Sensor &amp; Cloud Health
+            </h2>
             <div className="mt-3 grid grid-cols-2 gap-2.5 text-xs">
               {[
                 ["MPU6050 IMU", (primaryDevice?.hardware?.mpu6050 as string) || "OFFLINE"],
                 ["NEO-6M GPS", (primaryDevice?.hardware?.neo6m as string) || "OFFLINE"],
                 ["RA-02 LoRa", (primaryDevice?.hardware?.ra02 as string) || "OFFLINE"],
-                ["Backend Storage", health?.firebase_connected ? "FIREBASE_RTDB" : health?.storage_mode?.toUpperCase() || "OFFLINE"],
+                [
+                  "Backend Storage",
+                  health?.firebase_connected
+                    ? "FIREBASE_RTDB"
+                    : health?.storage_mode?.toUpperCase() || "OFFLINE",
+                ],
               ].map(([label, state]) => (
                 <div key={label} className="rounded-xl border border-[var(--border-subtle)] p-3">
                   <div className="text-[var(--text-muted)]">{label}</div>
-                  <div className="mt-1 font-mono font-semibold text-[#00D9FF]">{state}</div>
+                  <div className="mt-1 font-mono font-semibold text-[var(--accent-text)]">
+                    {state}
+                  </div>
                 </div>
               ))}
             </div>
           </div>
 
           <div>
-            <h3 className="font-display text-sm font-semibold">Event Breakdown by Origin</h3>
+            <h3 className="font-display text-sm font-semibold text-[var(--text-primary)]">
+              Event Breakdown by Origin
+            </h3>
             <div className="mt-2 h-36 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={eventBreakdownData}>
-                  <XAxis dataKey="name" stroke="#A8B5C7" fontSize={11} />
-                  <YAxis allowDecimals={false} stroke="#A8B5C7" fontSize={11} />
+                  <XAxis dataKey="name" stroke={isDark ? "#A8B5C7" : "#475569"} fontSize={11} />
+                  <YAxis
+                    allowDecimals={false}
+                    stroke={isDark ? "#A8B5C7" : "#475569"}
+                    fontSize={11}
+                  />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: "#0B1F38",
-                      borderColor: "#00D9FF",
+                      backgroundColor: isDark ? "#0B1F38" : "#FFFFFF",
+                      borderColor: isDark ? "#00D9FF" : "#0284C7",
+                      color: isDark ? "#FFFFFF" : "#071426",
                       borderRadius: "8px",
                       fontSize: "12px",
                     }}
                   />
-                  <Bar dataKey="count" fill="#00D9FF" radius={[6, 6, 0, 0]} />
+                  <Bar
+                    dataKey="count"
+                    fill={isDark ? "#00D9FF" : "#0284C7"}
+                    radius={[6, 6, 0, 0]}
+                  />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -271,8 +303,10 @@ export const DashboardPage: React.FC = () => {
       <div className="surface-panel rounded-2xl p-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Server className="h-4 w-4 text-[#00D9FF]" />
-            <h2 className="font-display text-lg font-bold">System Logs</h2>
+            <Server className="h-4 w-4 text-[var(--accent-text)]" />
+            <h2 className="font-display text-lg font-bold text-[var(--text-primary)]">
+              System Logs
+            </h2>
           </div>
           <span className="font-mono text-xs text-[var(--text-muted)]">
             {network ? `Packets observed: ${network.total_packets_observed}` : "Waiting"}
@@ -287,12 +321,12 @@ export const DashboardPage: React.FC = () => {
             {logs.map((log, i) => (
               <div
                 key={`${log.timestamp}-${i}`}
-                className="flex flex-wrap gap-2 rounded-lg border border-[var(--border-subtle)] px-3 py-1.5"
+                className="flex flex-wrap gap-2 rounded-lg border border-[var(--border-subtle)] px-3 py-1.5 text-[var(--text-primary)]"
               >
                 <span className="text-[var(--text-muted)]">
                   {new Date(log.timestamp).toLocaleTimeString()}
                 </span>
-                <span className="font-semibold text-[#00D9FF]">[{log.category}]</span>
+                <span className="font-semibold text-[var(--accent-text)]">[{log.category}]</span>
                 <span>{log.message}</span>
               </div>
             ))}

@@ -1,6 +1,9 @@
+import asyncio
+import json
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi.responses import StreamingResponse
 
 from app.core.security import enforce_rate_limit, verify_device_key, verify_operator_key
 from app.models.schemas import (
@@ -106,6 +109,25 @@ def create_v1_router(get_service_fn: Any, get_start_time_fn: Any) -> APIRouter:
     @router.get("/logs", tags=["System"])
     async def get_logs(limit: int = Query(default=50, ge=1, le=200)) -> List[Dict[str, Any]]:
         return get_service_fn().get_logs(limit=limit)
+
+    @router.get("/gps/trail", tags=["Network"])
+    async def get_gps_trails() -> Dict[str, List[Dict[str, Any]]]:
+        return get_service_fn().get_gps_trails()
+
+    @router.get("/stream", tags=["System"])
+    async def stream_updates(request: Request) -> StreamingResponse:
+        async def event_generator():
+            svc = get_service_fn()
+            last_rev = -1
+            while True:
+                if await request.is_disconnected():
+                    break
+                if svc.revision != last_rev:
+                    last_rev = svc.revision
+                    yield f"data: {json.dumps({'revision': last_rev})}\n\n"
+                await asyncio.sleep(0.5)
+
+        return StreamingResponse(event_generator(), media_type="text/event-stream")
 
     @router.post("/ai/classify", response_model=AIClassificationResult, tags=["AI"])
     async def classify_motion(payload: AIClassifyRequest) -> AIClassificationResult:

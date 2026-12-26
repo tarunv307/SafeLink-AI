@@ -17,9 +17,7 @@ export const EventsPage: React.FC = () => {
   const [busy, setBusy] = useState(false);
 
   const filtered =
-    filterOrigin === "ALL"
-      ? events
-      : events.filter((e) => e.data_origin === filterOrigin);
+    filterOrigin === "ALL" ? events : events.filter((e) => e.data_origin === filterOrigin);
 
   const handleCreateTestEvent = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,10 +64,12 @@ export const EventsPage: React.FC = () => {
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="font-mono text-xs uppercase tracking-widest text-[#00D9FF]">
+          <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--accent-text)]">
             Incident Log &amp; Controlled Verification
           </p>
-          <h1 className="font-display text-2xl font-bold sm:text-3xl">Emergency Events</h1>
+          <h1 className="font-display text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
+            Emergency Events
+          </h1>
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -80,7 +80,7 @@ export const EventsPage: React.FC = () => {
               onClick={() => setFilterOrigin(origin)}
               className={`rounded-xl px-3 py-1.5 font-mono text-xs font-semibold transition ${
                 filterOrigin === origin
-                  ? "bg-[#00D9FF] text-[#071426]"
+                  ? "btn-primary"
                   : "surface-panel text-[var(--text-muted)]"
               }`}
             >
@@ -91,19 +91,22 @@ export const EventsPage: React.FC = () => {
       </div>
 
       {actionMsg && (
-        <div className="rounded-xl border border-[#00D9FF]/40 bg-[#00D9FF]/10 px-4 py-3 font-mono text-xs text-[#70E8FF]">
+        <div className="rounded-xl border border-[var(--accent-soft-border)] bg-[var(--accent-soft-bg)] px-4 py-3 font-mono text-xs text-[var(--accent-strong)]">
           {actionMsg}
         </div>
       )}
 
       <div className="grid gap-6 lg:grid-cols-12">
-        {/* Events Table */}
         <div className="surface-panel rounded-2xl p-5 lg:col-span-8">
-          <h2 className="font-display text-lg font-bold">Event History</h2>
+          <h2 className="font-display text-lg font-bold text-[var(--text-primary)]">
+            Event History
+          </h2>
           {filtered.length === 0 ? (
             <div className="mt-6 rounded-xl border border-dashed border-[var(--border-subtle)] p-10 text-center">
               <ShieldAlert className="mx-auto h-8 w-8 text-[var(--text-muted)]" />
-              <p className="mt-2 font-mono text-sm font-semibold">NO VERIFIED EVENTS</p>
+              <p className="mt-2 font-mono text-sm font-semibold text-[var(--text-primary)]">
+                NO VERIFIED EVENTS
+              </p>
               <p className="mt-1 text-xs text-[var(--text-muted)]">
                 Real hardware alerts appear as LIVE DATA. Use the Test Event panel to verify the
                 pipeline safely.
@@ -122,9 +125,9 @@ export const EventsPage: React.FC = () => {
                     <th className="py-2">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[var(--border-subtle)]">
+                <tbody className="divide-y divide-[var(--border-subtle)] text-[var(--text-primary)]">
                   {filtered.map((evt) => (
-                    <tr key={evt.event_id} className="hover:bg-[#00D9FF]/5">
+                    <tr key={evt.event_id} className="hover:bg-[var(--accent-soft-bg)]">
                       <td className="py-3 pr-3 font-mono font-semibold">{evt.event_id}</td>
                       <td className="py-3 pr-3 font-mono">{evt.device_id}</td>
                       <td className="py-3 pr-3">{evt.event_type}</td>
@@ -138,7 +141,7 @@ export const EventsPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setSelectedEvent(evt)}
-                          className="font-semibold text-[#00D9FF] hover:underline"
+                          className="font-semibold text-[var(--accent-text)] hover:underline"
                         >
                           Details
                         </button>
@@ -151,12 +154,13 @@ export const EventsPage: React.FC = () => {
           )}
         </div>
 
-        {/* Side Panel: Event Details + Controlled Test Creation */}
         <div className="space-y-6 lg:col-span-4">
           {selectedEvent && (
-            <div className="surface-panel space-y-3 rounded-2xl border-[#00D9FF]/40 p-5">
+            <div className="surface-panel space-y-3 rounded-2xl border-[var(--accent-soft-border)] p-5">
               <div className="flex items-center justify-between">
-                <h3 className="font-display text-base font-bold">{selectedEvent.event_id}</h3>
+                <h3 className="font-display text-base font-bold text-[var(--text-primary)]">
+                  {selectedEvent.event_id}
+                </h3>
                 <StatusBadge label={selectedEvent.data_origin} />
               </div>
               <div className="space-y-1 font-mono text-xs text-[var(--text-muted)]">
@@ -172,7 +176,7 @@ export const EventsPage: React.FC = () => {
                     : "INVALID / NO FIX"}
                 </div>
                 {selectedEvent.ai_assessment && (
-                  <div className="pt-1 text-[#70E8FF]">
+                  <div className="pt-1 font-semibold text-[var(--accent-strong)]">
                     AI Advisory: {selectedEvent.ai_assessment.classification}
                   </div>
                 )}
@@ -186,13 +190,13 @@ export const EventsPage: React.FC = () => {
                     value={operatorName}
                     onChange={(e) => setOperatorName(e.target.value)}
                     placeholder="Operator ID"
-                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-transparent px-3 py-1.5 text-xs"
+                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-transparent px-3 py-1.5 text-xs text-[var(--text-primary)]"
                   />
                   <button
                     type="button"
                     disabled={busy}
                     onClick={() => void handleAcknowledge(selectedEvent.event_id)}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#16C7C2] px-4 py-2 text-xs font-semibold text-[#071426]"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-700"
                   >
                     <CheckCircle2 className="h-4 w-4" />
                     Acknowledge Event
@@ -202,14 +206,19 @@ export const EventsPage: React.FC = () => {
             </div>
           )}
 
-          <form onSubmit={(e) => void handleCreateTestEvent(e)} className="surface-panel space-y-3 rounded-2xl p-5">
+          <form
+            onSubmit={(e) => void handleCreateTestEvent(e)}
+            className="surface-panel space-y-3 rounded-2xl p-5"
+          >
             <div className="flex items-center gap-2">
-              <FlaskConical className="h-4 w-4 text-[#00D9FF]" />
-              <h2 className="font-display text-base font-bold">Create Test Event (TEST DATA)</h2>
+              <FlaskConical className="h-4 w-4 text-[var(--accent-text)]" />
+              <h2 className="font-display text-base font-bold text-[var(--text-primary)]">
+                Create Test Event (TEST DATA)
+              </h2>
             </div>
             <p className="text-xs text-[var(--text-muted)]">
-              Explicitly tagged <code className="font-mono text-[#00D9FF]">TEST</code>. Does not
-              contact real emergency services.
+              Explicitly tagged <code className="font-mono text-[var(--accent-text)]">TEST</code>.
+              Does not contact real emergency services.
             </p>
             <div>
               <label htmlFor="test-notes" className="block text-xs text-[var(--text-muted)]">
@@ -220,7 +229,7 @@ export const EventsPage: React.FC = () => {
                 type="text"
                 value={testNotes}
                 onChange={(e) => setTestNotes(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-transparent px-3 py-2 text-xs"
+                className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-transparent px-3 py-2 text-xs text-[var(--text-primary)]"
               />
             </div>
             <div className="grid grid-cols-2 gap-2">
@@ -234,7 +243,7 @@ export const EventsPage: React.FC = () => {
                   placeholder="e.g. 12.9716"
                   value={testLat}
                   onChange={(e) => setTestLat(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-transparent px-3 py-2 text-xs"
+                  className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-transparent px-3 py-2 text-xs text-[var(--text-primary)]"
                 />
               </div>
               <div>
@@ -247,14 +256,14 @@ export const EventsPage: React.FC = () => {
                   placeholder="e.g. 77.5946"
                   value={testLng}
                   onChange={(e) => setTestLng(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-transparent px-3 py-2 text-xs"
+                  className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-transparent px-3 py-2 text-xs text-[var(--text-primary)]"
                 />
               </div>
             </div>
             <button
               type="submit"
               disabled={busy}
-              className="w-full rounded-xl bg-[#00D9FF] px-4 py-2.5 text-xs font-semibold text-[#071426] transition hover:bg-[#70E8FF] disabled:opacity-50"
+              className="btn-primary w-full rounded-xl px-4 py-2.5 text-xs font-semibold transition disabled:opacity-50"
             >
               Trigger Controlled Test Event
             </button>

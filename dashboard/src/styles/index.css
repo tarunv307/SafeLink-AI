@@ -14,19 +14,41 @@
 }
 
 :root {
-  --bg-primary: #F4F7FB;
+  --bg-primary: #F3F6FA;
   --bg-elevated: #FFFFFF;
+  --bg-subtle: #E8EEF6;
   --text-primary: #071426;
-  --text-muted: #4A5B73;
+  --text-secondary: #1E3350;
+  --text-muted: #475569;
+  --accent-text: #0284C7;
+  --accent-strong: #0369A1;
+  --accent-solid: #0284C7;
+  --accent-solid-hover: #0369A1;
+  --accent-solid-text: #FFFFFF;
+  --accent-soft-bg: rgba(2, 132, 199, 0.10);
+  --accent-soft-border: rgba(2, 132, 199, 0.30);
+  --success-text: #0F766E;
+  --alert-text: #DC2626;
   --border-subtle: rgba(7, 20, 38, 0.12);
 }
 
 html.dark {
   --bg-primary: #071426;
   --bg-elevated: #0B1F38;
+  --bg-subtle: #112A4A;
   --text-primary: #FFFFFF;
+  --text-secondary: #E2E8F0;
   --text-muted: #A8B5C7;
-  --border-subtle: rgba(112, 232, 255, 0.14);
+  --accent-text: #00D9FF;
+  --accent-strong: #70E8FF;
+  --accent-solid: #00D9FF;
+  --accent-solid-hover: #70E8FF;
+  --accent-solid-text: #071426;
+  --accent-soft-bg: rgba(0, 217, 255, 0.12);
+  --accent-soft-border: rgba(112, 232, 255, 0.32);
+  --success-text: #16C7C2;
+  --alert-text: #FF4757;
+  --border-subtle: rgba(112, 232, 255, 0.16);
 }
 
 body {
@@ -47,14 +69,18 @@ body {
 .surface-panel {
   background-color: var(--bg-elevated);
   border: 1px solid var(--border-subtle);
+  box-shadow: 0 1px 3px rgba(7, 20, 38, 0.05);
 }
 
-.cyan-glow {
-  box-shadow: 0 0 28px rgba(0, 217, 255, 0.18);
+.btn-primary {
+  background-color: var(--accent-solid);
+  color: var(--accent-solid-text);
+}
+.btn-primary:hover {
+  background-color: var(--accent-solid-hover);
 }
 
-/* Ensure Leaflet map tiles render cleanly in dark/light themes */
 .leaflet-container {
-  background: #071426;
+  background: var(--bg-subtle);
   font-family: var(--font-sans);
 }

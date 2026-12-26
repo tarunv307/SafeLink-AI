@@ -100,4 +100,20 @@ describe("SafeLink AI Dashboard & Navigation", () => {
       expect(screen.getByText(/NEO-6M GPS Module/i)).toBeInTheDocument();
     });
   });
+
+  it("renders Live GPS Map telemetry strip and theme toggle cleanly", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify([]), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      })
+    );
+    window.history.pushState({}, "", "/map");
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { name: /Live GPS Map/i })).toBeInTheDocument();
+      expect(screen.getByText(/NO VALID LIVE GPS COORDINATES/i)).toBeInTheDocument();
+    });
+  });
 });

@@ -30,15 +30,15 @@ export const MainLayout: React.FC = () => {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-primary)]/90 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-primary)]/92 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
           <NavLink to="/" className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#00D9FF]/40 bg-[#0B1F38] text-[#00D9FF]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--accent-soft-border)] bg-[var(--bg-elevated)] text-[var(--accent-text)]">
               <Radio className="h-5 w-5" />
             </div>
             <div>
-              <span className="font-display text-base font-bold tracking-tight">
-                SafeLink <span className="text-[#00D9FF]">AI</span>
+              <span className="font-display text-base font-bold tracking-tight text-[var(--text-primary)]">
+                SafeLink <span className="text-[var(--accent-text)]">AI</span>
               </span>
               <p className="hidden text-[10px] font-mono uppercase tracking-widest text-[var(--text-muted)] sm:block">
                 Experimental Emergency Telemetry
@@ -55,8 +55,8 @@ export const MainLayout: React.FC = () => {
                 className={({ isActive }) =>
                   `flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition ${
                     isActive
-                      ? "bg-[#00D9FF]/15 text-[#00D9FF]"
-                      : "text-[var(--text-muted)] hover:bg-[#00D9FF]/10 hover:text-[var(--text-primary)]"
+                      ? "bg-[var(--accent-soft-bg)] text-[var(--accent-text)]"
+                      : "text-[var(--text-muted)] hover:bg-[var(--accent-soft-bg)] hover:text-[var(--text-primary)]"
                   }`
                 }
               >
@@ -71,9 +71,10 @@ export const MainLayout: React.FC = () => {
               type="button"
               onClick={toggleTheme}
               aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
-              className="surface-panel flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-muted)] transition hover:border-[#00D9FF]/50 hover:text-[#00D9FF]"
+              className="surface-panel flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-[var(--text-secondary)] transition hover:border-[var(--accent-soft-border)] hover:text-[var(--accent-text)]"
             >
               {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              <span className="hidden sm:inline">{theme === "dark" ? "Light" : "Dark"}</span>
             </button>
             <button
               type="button"
@@ -101,8 +102,8 @@ export const MainLayout: React.FC = () => {
                   className={({ isActive }) =>
                     `flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium ${
                       isActive
-                        ? "bg-[#00D9FF]/15 text-[#00D9FF]"
-                        : "text-[var(--text-muted)] hover:bg-[#00D9FF]/10"
+                        ? "bg-[var(--accent-soft-bg)] text-[var(--accent-text)]"
+                        : "text-[var(--text-muted)] hover:bg-[var(--accent-soft-bg)]"
                     }`
                   }
                 >

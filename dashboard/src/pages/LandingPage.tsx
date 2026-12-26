@@ -29,8 +29,8 @@ export const LandingPage: React.FC = () => {
 
   return (
     <div className="space-y-20 pb-16">
-      {/* 1. 3D HERO SECTION */}
-      <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:pt-12">
+      {/* 1. FULL INTERACTIVE 3D SMART CITY HERO */}
+      <section className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:pt-10">
         <div className="grid items-center gap-8 lg:grid-cols-12">
           <motion.div
             initial={{ opacity: 0, y: 14 }}
@@ -38,47 +38,48 @@ export const LandingPage: React.FC = () => {
             transition={{ duration: 0.45 }}
             className="space-y-6 lg:col-span-5"
           >
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#00D9FF]/40 bg-[#00D9FF]/10 px-3 py-1 font-mono text-xs text-[#00D9FF]">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--accent-soft-border)] bg-[var(--accent-soft-bg)] px-3 py-1 font-mono text-xs font-medium text-[var(--accent-text)]">
               <Radio className="h-3.5 w-3.5" />
               ESP32 · LoRa 433 MHz · AI IMU Telemetry
             </span>
-            <h1 className="font-display text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
+            <h1 className="font-display text-4xl font-bold leading-tight tracking-tight text-[var(--text-primary)] sm:text-5xl">
               Intelligent Detection.{" "}
-              <span className="text-[#00D9FF]">Connected Response.</span> Safer Communities.
+              <span className="text-[var(--accent-text)]">Connected Response.</span> Safer
+              Communities.
             </h1>
             <p className="text-base leading-relaxed text-[var(--text-muted)]">
-              SafeLink AI is an experimental hardware-to-cloud accident detection and LoRa emergency
-              telemetry platform combining 6-axis motion sensing, GPS localization, AI anomaly
-              scoring, and real-time 3D monitoring.
+              Explore the interactive 3D SafeLink smart-city corridor, inspect the rover&apos;s
+              cutaway electronics bay, and monitor real ESP32 + LoRa + NEO-6M telemetry from a
+              single platform.
             </p>
             <div className="flex flex-wrap gap-3">
               <Link
                 to="/dashboard"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#00D9FF] px-5 py-3 text-sm font-semibold text-[#071426] transition hover:bg-[#70E8FF]"
+                className="btn-primary inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition"
               >
                 Explore Dashboard
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 to="/hardware"
-                className="surface-panel inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition hover:border-[#00D9FF]/60"
+                className="surface-panel inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-soft-border)]"
               >
                 View Technology
               </Link>
               <a
                 href="#about"
-                className="inline-flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium text-[var(--text-muted)] transition hover:text-[#00D9FF]"
+                className="inline-flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium text-[var(--text-muted)] transition hover:text-[var(--accent-text)]"
               >
                 Learn More
               </a>
             </div>
           </motion.div>
 
-          <div className="h-[380px] sm:h-[440px] lg:col-span-7 lg:h-[480px]">
+          <div className="h-[440px] sm:h-[520px] lg:col-span-7 lg:h-[560px]">
             <Suspense
               fallback={
-                <div className="flex h-full w-full items-center justify-center rounded-2xl border border-[#70E8FF]/20 bg-[#071426] font-mono text-sm text-[#70E8FF]">
-                  Initializing 3D Smart City Scene...
+                <div className="flex h-full w-full items-center justify-center rounded-2xl border border-[var(--accent-soft-border)] bg-[#071426] font-mono text-sm text-[#70E8FF]">
+                  Initializing 3D Smart City Environment...
                 </div>
               }
             >
@@ -92,10 +93,12 @@ export const LandingPage: React.FC = () => {
       <section id="about" className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="grid gap-6 md:grid-cols-3">
           <div className="surface-panel rounded-2xl p-6">
-            <p className="font-mono text-xs uppercase tracking-wider text-[#00D9FF]">
+            <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--accent-text)]">
               About SafeLink AI
             </p>
-            <h2 className="font-display mt-2 text-xl font-bold">End-to-End IoT Safety Stack</h2>
+            <h2 className="font-display mt-2 text-xl font-bold text-[var(--text-primary)]">
+              End-to-End IoT Safety Stack
+            </h2>
             <p className="mt-3 text-sm leading-relaxed text-[var(--text-muted)]">
               Designed as a full-stack embedded and cloud prototype, SafeLink AI pairs a 4-wheel
               ESP32 rover with a LoRa gateway, FastAPI ingestion service, Firebase Realtime
@@ -103,20 +106,24 @@ export const LandingPage: React.FC = () => {
             </p>
           </div>
           <div className="surface-panel rounded-2xl p-6">
-            <p className="font-mono text-xs uppercase tracking-wider text-[#FF4757]">
+            <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--alert-text)]">
               Problem Statement
             </p>
-            <h2 className="font-display mt-2 text-xl font-bold">Delayed Dead-Zone Alerts</h2>
+            <h2 className="font-display mt-2 text-xl font-bold text-[var(--text-primary)]">
+              Delayed Dead-Zone Alerts
+            </h2>
             <p className="mt-3 text-sm leading-relaxed text-[var(--text-muted)]">
               Roadside incidents in low-cellular corridors often go unreported during critical first
               minutes, while naive threshold alarms generate false positives on rough terrain.
             </p>
           </div>
           <div className="surface-panel rounded-2xl p-6">
-            <p className="font-mono text-xs uppercase tracking-wider text-[#16C7C2]">
+            <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--success-text)]">
               Our Solution
             </p>
-            <h2 className="font-display mt-2 text-xl font-bold">LoRa + AI Verification</h2>
+            <h2 className="font-display mt-2 text-xl font-bold text-[var(--text-primary)]">
+              LoRa + AI Verification
+            </h2>
             <p className="mt-3 text-sm leading-relaxed text-[var(--text-muted)]">
               Sub-GHz 433 MHz LoRa transmits CRC-verified GPS + IMU packets to a Wi-Fi gateway,
               where FastAPI deduplicates events and an AI classifier flags anomalous kinematics.
@@ -128,10 +135,10 @@ export const LandingPage: React.FC = () => {
       {/* 5. HOW IT WORKS */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="mb-8">
-          <p className="font-mono text-xs uppercase tracking-widest text-[#00D9FF]">
+          <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--accent-text)]">
             How It Works
           </p>
-          <h2 className="font-display mt-1 text-2xl font-bold sm:text-3xl">
+          <h2 className="font-display mt-1 text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
             Four-Stage Telemetry Pipeline
           </h2>
         </div>
@@ -164,10 +171,14 @@ export const LandingPage: React.FC = () => {
           ].map(({ step, title, desc, icon: Icon }) => (
             <div key={step} className="surface-panel rounded-2xl p-5">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-xs font-semibold text-[#00D9FF]">{step}</span>
-                <Icon className="h-5 w-5 text-[#70E8FF]" />
+                <span className="font-mono text-xs font-semibold text-[var(--accent-text)]">
+                  {step}
+                </span>
+                <Icon className="h-5 w-5 text-[var(--accent-text)]" />
               </div>
-              <h3 className="font-display mt-4 text-lg font-semibold">{title}</h3>
+              <h3 className="font-display mt-4 text-lg font-semibold text-[var(--text-primary)]">
+                {title}
+              </h3>
               <p className="mt-2 text-sm text-[var(--text-muted)]">{desc}</p>
             </div>
           ))}
@@ -178,20 +189,21 @@ export const LandingPage: React.FC = () => {
       <section className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="surface-panel grid items-center gap-8 overflow-hidden rounded-2xl p-6 lg:grid-cols-12 lg:p-8">
           <div className="space-y-4 lg:col-span-5">
-            <p className="font-mono text-xs uppercase tracking-widest text-[#00D9FF]">
+            <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--accent-text)]">
               System Architecture
             </p>
-            <h2 className="font-display text-2xl font-bold">
+            <h2 className="font-display text-2xl font-bold text-[var(--text-primary)]">
               Decoupled Edge, Gateway &amp; Cloud Tiers
             </h2>
             <p className="text-sm leading-relaxed text-[var(--text-muted)]">
               Hardware acquisition stays strictly isolated on ESP32 firmware, gateway packets are
-              authenticated via <code className="font-mono text-[#70E8FF]">X-Device-Key</code>, and
-              AI inference executes independently inside FastAPI without modifying raw telemetry.
+              authenticated via{" "}
+              <code className="font-mono text-[var(--accent-strong)]">X-Device-Key</code>, and AI
+              inference executes independently inside FastAPI without modifying raw telemetry.
             </p>
             <Link
               to="/docs"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-[#00D9FF] hover:underline"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--accent-text)] hover:underline"
             >
               Read full architecture docs <ArrowRight className="h-4 w-4" />
             </Link>
@@ -200,7 +212,7 @@ export const LandingPage: React.FC = () => {
             <img
               src="/assets/images/architecture.webp"
               alt="SafeLink AI LoRa-to-Cloud Architecture"
-              className="w-full rounded-xl border border-[#70E8FF]/20 object-cover"
+              className="w-full rounded-xl border border-[var(--accent-soft-border)] object-cover"
               loading="lazy"
             />
           </div>
@@ -211,16 +223,16 @@ export const LandingPage: React.FC = () => {
       <section className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="font-mono text-xs uppercase tracking-widest text-[#00D9FF]">
+            <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--accent-text)]">
               Hardware Platform
             </p>
-            <h2 className="font-display mt-1 text-2xl font-bold sm:text-3xl">
+            <h2 className="font-display mt-1 text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
               Real Prototype Components
             </h2>
           </div>
           <Link
             to="/hardware"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#00D9FF] hover:underline"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--accent-text)] hover:underline"
           >
             Open 3D Cutaway Explorer <ArrowRight className="h-4 w-4" />
           </Link>
@@ -230,10 +242,10 @@ export const LandingPage: React.FC = () => {
             <Link
               key={comp.id}
               to={`/hardware?part=${comp.id}`}
-              className="surface-panel group rounded-2xl p-5 transition hover:border-[#00D9FF]/50"
+              className="surface-panel group rounded-2xl p-5 transition hover:border-[var(--accent-soft-border)]"
             >
-              <Cpu className="h-5 w-5 text-[#00D9FF]" />
-              <h3 className="font-display mt-3 text-base font-semibold group-hover:text-[#00D9FF]">
+              <Cpu className="h-5 w-5 text-[var(--accent-text)]" />
+              <h3 className="font-display mt-3 text-base font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-text)]">
                 {comp.name}
               </h3>
               <p className="font-mono text-xs text-[var(--text-muted)]">{comp.model}</p>
@@ -249,10 +261,12 @@ export const LandingPage: React.FC = () => {
       <section className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="grid gap-6 lg:grid-cols-2">
           <div className="surface-panel rounded-2xl p-6">
-            <p className="font-mono text-xs uppercase tracking-widest text-[#00D9FF]">
+            <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--accent-text)]">
               Technology Stack
             </p>
-            <h2 className="font-display mt-1 text-2xl font-bold">Production-Oriented Tooling</h2>
+            <h2 className="font-display mt-1 text-2xl font-bold text-[var(--text-primary)]">
+              Production-Oriented Tooling
+            </h2>
             <div className="mt-5 grid grid-cols-2 gap-3 text-sm">
               {[
                 ["Firmware", "ESP32 Arduino C++ / PlatformIO"],
@@ -263,34 +277,40 @@ export const LandingPage: React.FC = () => {
                 ["AI / ML", "scikit-learn IMU Classifier"],
               ].map(([k, v]) => (
                 <div key={k} className="rounded-xl border border-[var(--border-subtle)] p-3">
-                  <div className="font-mono text-[11px] uppercase text-[#00D9FF]">{k}</div>
-                  <div className="mt-1 font-medium">{v}</div>
+                  <div className="font-mono text-[11px] font-semibold uppercase text-[var(--accent-text)]">
+                    {k}
+                  </div>
+                  <div className="mt-1 font-medium text-[var(--text-primary)]">{v}</div>
                 </div>
               ))}
             </div>
           </div>
 
           <div className="surface-panel rounded-2xl p-6">
-            <p className="font-mono text-xs uppercase tracking-widest text-[#16C7C2]">
+            <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--success-text)]">
               Key Engineering Features
             </p>
-            <h2 className="font-display mt-1 text-2xl font-bold">Honest Telemetry by Design</h2>
+            <h2 className="font-display mt-1 text-2xl font-bold text-[var(--text-primary)]">
+              Honest Telemetry by Design
+            </h2>
             <ul className="mt-5 space-y-3 text-sm text-[var(--text-muted)]">
               <li className="flex items-start gap-2.5">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#16C7C2]" />
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--success-text)]" />
                 Explicit provenance tags: LIVE DATA, TEST DATA, SIMULATED DATA, and OFFLINE.
               </li>
               <li className="flex items-start gap-2.5">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#16C7C2]" />
-                CRC16-CCITT LoRa packet integrity + gateway &amp; backend `(device_id, msg_id)` deduplication.
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--success-text)]" />
+                CRC16-CCITT LoRa packet integrity + gateway &amp; backend `(device_id, msg_id)`
+                deduplication.
               </li>
               <li className="flex items-start gap-2.5">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#16C7C2]" />
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--success-text)]" />
                 GPS coordinate validation before rendering markers on OpenStreetMap.
               </li>
               <li className="flex items-start gap-2.5">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#16C7C2]" />
-                Rate-limited, key-authenticated API with Firebase security rules blocking public writes.
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--success-text)]" />
+                Rate-limited, key-authenticated API with Firebase security rules blocking public
+                writes.
               </li>
             </ul>
           </div>
@@ -300,10 +320,10 @@ export const LandingPage: React.FC = () => {
       {/* 10. EMERGENCY RESPONSE WORKFLOW */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="surface-panel rounded-2xl p-6 sm:p-8">
-          <p className="font-mono text-xs uppercase tracking-widest text-[#00D9FF]">
+          <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--accent-text)]">
             Emergency Response Workflow
           </p>
-          <h2 className="font-display mt-1 text-2xl font-bold">
+          <h2 className="font-display mt-1 text-2xl font-bold text-[var(--text-primary)]">
             From Impact Event to Operator Acknowledgement
           </h2>
           <div className="mt-6 grid gap-4 md:grid-cols-5">
@@ -316,9 +336,9 @@ export const LandingPage: React.FC = () => {
             ].map((step) => (
               <div
                 key={step}
-                className="flex items-center gap-2 rounded-xl border border-[#00D9FF]/25 bg-[#00D9FF]/5 p-3 text-xs font-medium"
+                className="flex items-center gap-2 rounded-xl border border-[var(--accent-soft-border)] bg-[var(--accent-soft-bg)] p-3 text-xs font-medium text-[var(--text-primary)]"
               >
-                <MapPin className="h-4 w-4 shrink-0 text-[#00D9FF]" />
+                <MapPin className="h-4 w-4 shrink-0 text-[var(--accent-text)]" />
                 <span>{step}</span>
               </div>
             ))}
@@ -330,10 +350,12 @@ export const LandingPage: React.FC = () => {
       <section className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="grid gap-8 lg:grid-cols-2">
           <div className="surface-panel rounded-2xl p-6">
-            <p className="font-mono text-xs uppercase tracking-widest text-[#00D9FF]">
+            <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--accent-text)]">
               Project Team
             </p>
-            <h2 className="font-display mt-1 text-2xl font-bold">Multidisciplinary Engineering</h2>
+            <h2 className="font-display mt-1 text-2xl font-bold text-[var(--text-primary)]">
+              Multidisciplinary Engineering
+            </h2>
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
               {[
                 ["Embedded & LoRa", "ESP32 Firmware, RA-02 RF & Sensor Integration"],
@@ -342,7 +364,9 @@ export const LandingPage: React.FC = () => {
                 ["AI & Verification", "IMU Kinematic Classifier & End-to-End QA"],
               ].map(([role, scope]) => (
                 <div key={role} className="rounded-xl border border-[var(--border-subtle)] p-4">
-                  <div className="font-display font-semibold">{role}</div>
+                  <div className="font-display font-semibold text-[var(--text-primary)]">
+                    {role}
+                  </div>
                   <div className="mt-1 text-xs text-[var(--text-muted)]">{scope}</div>
                 </div>
               ))}
@@ -350,10 +374,14 @@ export const LandingPage: React.FC = () => {
           </div>
 
           <div className="surface-panel rounded-2xl p-6">
-            <p className="font-mono text-xs uppercase tracking-widest text-[#00D9FF]">Contact</p>
-            <h2 className="font-display mt-1 text-2xl font-bold">Connect With SafeLink AI</h2>
+            <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--accent-text)]">
+              Contact
+            </p>
+            <h2 className="font-display mt-1 text-2xl font-bold text-[var(--text-primary)]">
+              Connect With SafeLink AI
+            </h2>
             {contactSent ? (
-              <div className="mt-4 rounded-xl border border-[#16C7C2]/40 bg-[#16C7C2]/10 p-4 text-sm text-[#16C7C2]">
+              <div className="mt-4 rounded-xl border border-teal-500/40 bg-teal-500/10 p-4 text-sm text-[var(--success-text)]">
                 Message captured locally in this prototype UI. No external email service is wired yet.
               </div>
             ) : (
@@ -368,7 +396,7 @@ export const LandingPage: React.FC = () => {
                     required
                     value={contactForm.name}
                     onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })}
-                    className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-transparent px-3 py-2 text-sm outline-none focus:border-[#00D9FF]"
+                    className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-transparent px-3 py-2 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-solid)]"
                     placeholder="Your name"
                   />
                 </div>
@@ -382,7 +410,7 @@ export const LandingPage: React.FC = () => {
                     required
                     value={contactForm.email}
                     onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
-                    className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-transparent px-3 py-2 text-sm outline-none focus:border-[#00D9FF]"
+                    className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-transparent px-3 py-2 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-solid)]"
                     placeholder="you@example.com"
                   />
                 </div>
@@ -395,13 +423,13 @@ export const LandingPage: React.FC = () => {
                     rows={3}
                     value={contactForm.message}
                     onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })}
-                    className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-transparent px-3 py-2 text-sm outline-none focus:border-[#00D9FF]"
+                    className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-transparent px-3 py-2 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-solid)]"
                     placeholder="Hardware integration or deployment inquiry"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="rounded-xl bg-[#00D9FF] px-5 py-2.5 text-sm font-semibold text-[#071426] transition hover:bg-[#70E8FF]"
+                  className="btn-primary rounded-xl px-5 py-2.5 text-sm font-semibold transition"
                 >
                   Send Inquiry
                 </button>

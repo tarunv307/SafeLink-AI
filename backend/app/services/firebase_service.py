@@ -34,6 +34,7 @@ class StorageBackend:
             "events": {},
             "gateways": {},
             "dedup": {},
+            "gps_trail": {},
             "logs": [],
         }
 
@@ -82,6 +83,7 @@ class StorageBackend:
                 "events": {},
                 "gateways": {},
                 "dedup": {},
+                "gps_trail": {},
                 "logs": [],
             }
 

@@ -9,6 +9,13 @@ import type {
   SystemLogEntry,
 } from "../types/safelink";
 
+export type GpsTrailPoint = {
+  latitude: number;
+  longitude: number;
+  timestamp: string;
+  data_origin: string;
+};
+
 export interface SafeLinkSnapshot {
   health: SystemHealth | null;
   devices: SafeLinkDevice[];
@@ -16,9 +23,11 @@ export interface SafeLinkSnapshot {
   gateways: GatewayStatus[];
   network: NetworkStatus | null;
   logs: SystemLogEntry[];
+  trails: Record<string, GpsTrailPoint[]>;
   loading: boolean;
   error: string | null;
   lastUpdated: Date | null;
+  streamConnected: boolean;
   refresh: () => Promise<void>;
 }
 
@@ -29,19 +38,22 @@ export function useSafeLinkData(pollIntervalMs = 5000): SafeLinkSnapshot {
   const [gateways, setGateways] = useState<GatewayStatus[]>([]);
   const [network, setNetwork] = useState<NetworkStatus | null>(null);
   const [logs, setLogs] = useState<SystemLogEntry[]>([]);
+  const [trails, setTrails] = useState<Record<string, GpsTrailPoint[]>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const [streamConnected, setStreamConnected] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
-      const [h, d, e, g, n, l] = await Promise.all([
+      const [h, d, e, g, n, l, t] = await Promise.all([
         safelinkApi.getHealth(),
         safelinkApi.getDevices(),
         safelinkApi.getEvents(),
         safelinkApi.getGatewayStatus(),
         safelinkApi.getNetworkStatus(),
         safelinkApi.getLogs(40),
+        safelinkApi.getGpsTrails().catch(() => ({})),
       ]);
       setHealth(h);
       setDevices(d);
@@ -49,6 +61,7 @@ export function useSafeLinkData(pollIntervalMs = 5000): SafeLinkSnapshot {
       setGateways(g);
       setNetwork(n);
       setLogs(l);
+      setTrails(t);
       setError(null);
       setLastUpdated(new Date());
     } catch (err) {
@@ -60,11 +73,25 @@ export function useSafeLinkData(pollIntervalMs = 5000): SafeLinkSnapshot {
 
   useEffect(() => {
     void refresh();
-    if (pollIntervalMs <= 0) return;
-    const timer = window.setInterval(() => {
-      void refresh();
-    }, pollIntervalMs);
-    return () => window.clearInterval(timer);
+    let es: EventSource | null = null;
+    if (typeof EventSource !== "undefined") {
+      try {
+        es = new EventSource(`${safelinkApi.baseUrl}/api/v1/stream`);
+        es.onopen = () => setStreamConnected(true);
+        es.onmessage = () => {
+          void refresh();
+        };
+        es.onerror = () => setStreamConnected(false);
+      } catch {
+        setStreamConnected(false);
+      }
+    }
+    const timer =
+      pollIntervalMs > 0 ? window.setInterval(() => void refresh(), pollIntervalMs) : null;
+    return () => {
+      if (es) es.close();
+      if (timer !== null) window.clearInterval(timer);
+    };
   }, [pollIntervalMs, refresh]);
 
   return {
@@ -74,9 +101,11 @@ export function useSafeLinkData(pollIntervalMs = 5000): SafeLinkSnapshot {
     gateways,
     network,
     logs,
+    trails,
     loading,
     error,
     lastUpdated,
+    streamConnected,
     refresh,
   };
 }

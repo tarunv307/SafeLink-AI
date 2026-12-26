@@ -50,6 +50,10 @@ class SafeLinkService:
         self.storage = storage
         self.ai_service = ai_service
         self.settings = settings
+        self.revision = 0
+
+    def _bump_revision(self) -> None:
+        self.revision += 1
 
     def _log(self, level: str, category: str, message: str, meta: Optional[Dict[str, Any]] = None) -> None:
         entry = {
@@ -134,6 +138,15 @@ class SafeLinkService:
             "hardware": payload.hardware_status,
         }
         self.storage.set_item("devices", payload.device_id, dev_record)
+        if payload.gps.valid and payload.gps.latitude is not None and payload.gps.longitude is not None:
+            self._append_gps_trail(
+                payload.device_id,
+                payload.gps.latitude,
+                payload.gps.longitude,
+                now_iso,
+                payload.data_origin.value,
+            )
+        self._bump_revision()
         self._log(
             "INFO",
             "TELEMETRY",
@@ -202,6 +215,15 @@ class SafeLinkService:
         }
         self.storage.set_item("events", event_id, evt_record)
         self.storage.set_item("dedup", dedup_key, {"recorded_at": now_iso, "event_id": event_id})
+        if payload.gps.valid and payload.gps.latitude is not None and payload.gps.longitude is not None:
+            self._append_gps_trail(
+                payload.device_id,
+                payload.gps.latitude,
+                payload.gps.longitude,
+                now_iso,
+                payload.data_origin.value,
+            )
+        self._bump_revision()
 
         self._log(
             "WARNING" if payload.data_origin == DataOrigin.LIVE else "INFO",
@@ -292,6 +314,7 @@ class SafeLinkService:
             updates["notes"] = f"{existing_notes} | Ack: {ack.notes}" if existing_notes else ack.notes
         self.storage.update_item("events", event_id, updates)
         raw.update(updates)
+        self._bump_revision()
         self._log("INFO", "ACK", f"Event {event_id} acknowledged by {ack.acknowledged_by}")
         return EventOut(**raw)
 
@@ -331,6 +354,32 @@ class SafeLinkService:
             total_packets_observed=total_packets,
             duplicates_prevented=total_dups,
         )
+
+    def _append_gps_trail(
+        self,
+        device_id: str,
+        latitude: float,
+        longitude: float,
+        timestamp: str,
+        data_origin: str,
+    ) -> None:
+        existing = self.storage.get_item("gps_trail", device_id) or {"points": []}
+        pts: List[Dict[str, Any]] = list(existing.get("points", []))
+        pts.append(
+            {
+                "latitude": latitude,
+                "longitude": longitude,
+                "timestamp": timestamp,
+                "data_origin": data_origin,
+            }
+        )
+        if len(pts) > 30:
+            pts = pts[-30:]
+        self.storage.set_item("gps_trail", device_id, {"points": pts})
+
+    def get_gps_trails(self) -> Dict[str, List[Dict[str, Any]]]:
+        raw = self.storage.get_collection("gps_trail")
+        return {dev_id: val.get("points", []) for dev_id, val in raw.items() if isinstance(val, dict)}
 
     def get_logs(self, limit: int = 50) -> List[Dict[str, Any]]:
         return self.storage.get_logs(limit=limit)

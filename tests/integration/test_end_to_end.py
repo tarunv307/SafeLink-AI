@@ -72,3 +72,9 @@ def test_full_gateway_to_dashboard_pipeline():
     )
     assert ack.status_code == 200
     assert ack.json()["verification_status"] == "ACKNOWLEDGED"
+
+    # 5. GPS trail contains recorded valid coordinates
+    trail = client.get("/api/v1/gps/trail").json()
+    assert "SL-INT-NODE" in trail
+    assert len(trail["SL-INT-NODE"]) == 2
+    assert trail["SL-INT-NODE"][0]["latitude"] == 13.0827
