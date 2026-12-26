@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #071426;
+  --color-midnight: #0B1F38;
+  --color-cyan-electric: #00D9FF;
+  --color-cyan-light: #70E8FF;
+  --color-slate-neutral: #A8B5C7;
+  --color-alert-red: #FF4757;
+  --color-teal-success: #16C7C2;
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+:root {
+  --bg-primary: #F4F7FB;
+  --bg-elevated: #FFFFFF;
+  --text-primary: #071426;
+  --text-muted: #4A5B73;
+  --border-subtle: rgba(7, 20, 38, 0.12);
+}
+
+html.dark {
+  --bg-primary: #071426;
+  --bg-elevated: #0B1F38;
+  --text-primary: #FFFFFF;
+  --text-muted: #A8B5C7;
+  --border-subtle: rgba(112, 232, 255, 0.14);
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+.surface-panel {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.cyan-glow {
+  box-shadow: 0 0 28px rgba(0, 217, 255, 0.18);
+}
+
+/* Ensure Leaflet map tiles render cleanly in dark/light themes */
+.leaflet-container {
+  background: #071426;
+  font-family: var(--font-sans);
+}
