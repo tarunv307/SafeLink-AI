@@ -148,4 +148,14 @@ export const safelinkApi = {
       body: JSON.stringify(payload),
     });
   },
+
+  resolveEvent(
+    eventId: string,
+    payload: { resolved_by: string; notes?: string }
+  ): Promise<SafeLinkEvent> {
+    return requestJson<SafeLinkEvent>(`/events/${encodeURIComponent(eventId)}/resolve`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
 };

@@ -18,10 +18,18 @@ export interface Vector3 {
   z: number;
 }
 
+export type IncidentStatus =
+  | "OPEN"
+  | "ACKNOWLEDGED"
+  | "RESOLVED"
+  | "DISMISSED";
+
 export interface GpsFix {
   valid: boolean;
   latitude?: number | null;
   longitude?: number | null;
+  accuracy_m?: number | null;
+  heading_deg?: number | null;
   satellites?: number | null;
   hdop?: number | null;
 }
@@ -66,8 +74,14 @@ export interface SafeLinkEvent {
   msg_id: number;
   event_type: EventType;
   data_origin: DataOrigin;
+  source?: DataOrigin;
   verification_status: VerificationStatus;
+  incident_status?: IncidentStatus;
   timestamp: string;
+  is_stale?: boolean;
+  latitude?: number | null;
+  longitude?: number | null;
+  gps_accuracy_m?: number | null;
   acceleration: Vector3;
   gyroscope: Vector3;
   gps: GpsFix;
@@ -77,6 +91,8 @@ export interface SafeLinkEvent {
   notes?: string | null;
   acknowledged_by?: string | null;
   acknowledged_at?: string | null;
+  resolved_by?: string | null;
+  resolved_at?: string | null;
 }
 
 export interface GatewayStatus {

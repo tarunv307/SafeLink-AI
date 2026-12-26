@@ -17,6 +17,7 @@ from app.models.schemas import (
     GatewayStatusOut,
     HealthOut,
     NetworkStatusOut,
+    ResolveIn,
     TelemetryIn,
     TestEventCreateIn,
 )
@@ -94,6 +95,17 @@ def create_v1_router(get_service_fn: Any, get_start_time_fn: Any) -> APIRouter:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
         return event
 
+    @router.post("/events/{event_id}/resolve", response_model=EventOut, tags=["Events"])
+    async def resolve_event(
+        event_id: str,
+        payload: ResolveIn,
+        _op: str = Depends(verify_operator_key),
+    ) -> EventOut:
+        event = get_service_fn().resolve_event(event_id, payload)
+        if not event:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
+        return event
+
     @router.post("/events/{event_id}/acknowledge", response_model=EventOut, tags=["Events"])
     async def acknowledge_event(
         event_id: str,
@@ -101,6 +113,17 @@ def create_v1_router(get_service_fn: Any, get_start_time_fn: Any) -> APIRouter:
         _op: str = Depends(verify_operator_key),
     ) -> EventOut:
         event = get_service_fn().acknowledge_event(event_id, payload)
+        if not event:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
+        return event
+
+    @router.post("/events/{event_id}/resolve", response_model=EventOut, tags=["Events"])
+    async def resolve_event(
+        event_id: str,
+        payload: ResolveIn,
+        _op: str = Depends(verify_operator_key),
+    ) -> EventOut:
+        event = get_service_fn().resolve_event(event_id, payload)
         if not event:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
         return event

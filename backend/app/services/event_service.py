@@ -11,7 +11,9 @@ from app.models.schemas import (
     EventIn,
     EventOut,
     GatewayStatusOut,
+    IncidentStatus,
     NetworkStatusOut,
+    ResolveIn,
     TelemetryIn,
     TestEventCreateIn,
     VerificationStatus,
@@ -36,6 +38,31 @@ def _is_online(last_seen: Optional[datetime], ttl_seconds: int) -> bool:
         return False
     age = (datetime.now(timezone.utc) - last_seen).total_seconds()
     return age <= ttl_seconds
+
+
+def _is_stale_event(ts: Optional[datetime], max_age_seconds: int = 600) -> bool:
+    if ts is None:
+        return True
+    return (datetime.now(timezone.utc) - ts).total_seconds() > max_age_seconds
+
+
+def _to_event_out(raw: Dict[str, Any]) -> EventOut:
+    copied = dict(raw)
+    origin_val = copied.get("data_origin", DataOrigin.OFFLINE.value)
+    copied.setdefault("source", origin_val)
+    copied.setdefault("incident_status", IncidentStatus.OPEN.value)
+    gps_raw = copied.get("gps") or {}
+    if gps_raw.get("valid"):
+        copied.setdefault("latitude", gps_raw.get("latitude"))
+        copied.setdefault("longitude", gps_raw.get("longitude"))
+        copied.setdefault("gps_accuracy_m", gps_raw.get("accuracy_m"))
+    else:
+        copied["latitude"] = None
+        copied["longitude"] = None
+        copied["gps_accuracy_m"] = None
+    ts_dt = _parse_iso(copied.get("timestamp"))
+    copied["is_stale"] = _is_stale_event(ts_dt)
+    return EventOut(**copied)
 
 
 class SafeLinkService:
@@ -201,8 +228,13 @@ class SafeLinkService:
             "msg_id": payload.msg_id,
             "event_type": payload.event_type.value,
             "data_origin": payload.data_origin.value,
+            "source": payload.data_origin.value,
             "verification_status": verification.value,
+            "incident_status": IncidentStatus.OPEN.value,
             "timestamp": now_iso,
+            "latitude": payload.gps.latitude if payload.gps.valid else None,
+            "longitude": payload.gps.longitude if payload.gps.valid else None,
+            "gps_accuracy_m": payload.gps.accuracy_m if payload.gps.valid else None,
             "acceleration": payload.acceleration.model_dump(),
             "gyroscope": payload.gyroscope.model_dump(),
             "gps": payload.gps.model_dump(),
@@ -212,6 +244,8 @@ class SafeLinkService:
             "notes": payload.notes,
             "acknowledged_by": None,
             "acknowledged_at": None,
+            "resolved_by": None,
+            "resolved_at": None,
         }
         self.storage.set_item("events", event_id, evt_record)
         self.storage.set_item("dedup", dedup_key, {"recorded_at": now_iso, "event_id": event_id})
@@ -231,7 +265,7 @@ class SafeLinkService:
             f"Event {event_id} ({payload.event_type.value}) [{payload.data_origin.value}]",
             {"device_id": payload.device_id, "ai": ai_result.classification},
         )
-        return EventOut(**evt_record), False
+        return _to_event_out(evt_record), False
 
     def create_test_event(self, payload: TestEventCreateIn) -> EventOut:
         has_coords = payload.latitude is not None and payload.longitude is not None
@@ -291,13 +325,13 @@ class SafeLinkService:
                 continue
             if device_id and item.get("device_id") != device_id:
                 continue
-            results.append(EventOut(**item))
+            results.append(_to_event_out(item))
         results.sort(key=lambda e: e.timestamp, reverse=True)
         return results
 
     def get_event(self, event_id: str) -> Optional[EventOut]:
         raw = self.storage.get_item("events", event_id)
-        return EventOut(**raw) if raw else None
+        return _to_event_out(raw) if raw else None
 
     def acknowledge_event(self, event_id: str, ack: AcknowledgeIn) -> Optional[EventOut]:
         raw = self.storage.get_item("events", event_id)
@@ -306,6 +340,7 @@ class SafeLinkService:
         now_iso = datetime.now(timezone.utc).isoformat()
         updates: Dict[str, Any] = {
             "verification_status": VerificationStatus.ACKNOWLEDGED.value,
+            "incident_status": IncidentStatus.ACKNOWLEDGED.value,
             "acknowledged_by": ack.acknowledged_by,
             "acknowledged_at": now_iso,
         }
@@ -316,7 +351,26 @@ class SafeLinkService:
         raw.update(updates)
         self._bump_revision()
         self._log("INFO", "ACK", f"Event {event_id} acknowledged by {ack.acknowledged_by}")
-        return EventOut(**raw)
+        return _to_event_out(raw)
+
+    def resolve_event(self, event_id: str, res: ResolveIn) -> Optional[EventOut]:
+        raw = self.storage.get_item("events", event_id)
+        if not raw:
+            return None
+        now_iso = datetime.now(timezone.utc).isoformat()
+        updates: Dict[str, Any] = {
+            "incident_status": IncidentStatus.RESOLVED.value,
+            "resolved_by": res.resolved_by,
+            "resolved_at": now_iso,
+        }
+        if res.notes:
+            existing_notes = raw.get("notes")
+            updates["notes"] = f"{existing_notes} | Resolved: {res.notes}" if existing_notes else res.notes
+        self.storage.update_item("events", event_id, updates)
+        raw.update(updates)
+        self._bump_revision()
+        self._log("INFO", "RESOLVE", f"Event {event_id} resolved by {res.resolved_by}")
+        return _to_event_out(raw)
 
     def get_gateway_status(self) -> List[GatewayStatusOut]:
         raw_gws = self.storage.get_collection("gateways").values()

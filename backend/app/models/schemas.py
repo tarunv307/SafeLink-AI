@@ -31,10 +31,19 @@ class Vector3(BaseModel):
     z: float = Field(..., ge=-5000.0, le=5000.0)
 
 
+class IncidentStatus(str, Enum):
+    OPEN = "OPEN"
+    ACKNOWLEDGED = "ACKNOWLEDGED"
+    RESOLVED = "RESOLVED"
+    DISMISSED = "DISMISSED"
+
+
 class GpsFix(BaseModel):
     valid: bool = False
     latitude: Optional[float] = Field(default=None, ge=-90.0, le=90.0)
     longitude: Optional[float] = Field(default=None, ge=-180.0, le=180.0)
+    accuracy_m: Optional[float] = Field(default=None, ge=0.0, le=10000.0)
+    heading_deg: Optional[float] = Field(default=None, ge=0.0, le=360.0)
     satellites: Optional[int] = Field(default=None, ge=0, le=64)
     hdop: Optional[float] = Field(default=None, ge=0.0, le=99.9)
 
@@ -108,6 +117,11 @@ class AcknowledgeIn(BaseModel):
     notes: Optional[str] = Field(default=None, max_length=500)
 
 
+class ResolveIn(BaseModel):
+    resolved_by: str = Field(..., min_length=1, max_length=100)
+    notes: Optional[str] = Field(default=None, max_length=500)
+
+
 class AIClassificationResult(BaseModel):
     classification: str
     confidence: Optional[float] = None
@@ -123,8 +137,14 @@ class EventOut(BaseModel):
     msg_id: int
     event_type: EventType
     data_origin: DataOrigin
+    source: DataOrigin
     verification_status: VerificationStatus
+    incident_status: IncidentStatus = IncidentStatus.OPEN
     timestamp: datetime
+    is_stale: bool = False
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
+    gps_accuracy_m: Optional[float] = None
     acceleration: Vector3
     gyroscope: Vector3
     gps: GpsFix
@@ -134,6 +154,8 @@ class EventOut(BaseModel):
     notes: Optional[str] = None
     acknowledged_by: Optional[str] = None
     acknowledged_at: Optional[datetime] = None
+    resolved_by: Optional[str] = None
+    resolved_at: Optional[datetime] = None
 
 
 class DeviceOut(BaseModel):

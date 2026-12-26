@@ -15,6 +15,9 @@ vi.mock("./three/NetworkTopologyScene", () => ({
 vi.mock("./three/SmartCitySimulator", () => ({
   SmartCitySimulator: () => <div data-testid="smart-city-mock">Smart City 3D Scene</div>,
 }));
+vi.mock("./components/map/Hybrid3DMap", () => ({
+  Hybrid3DMap: () => <div data-testid="hybrid-3d-map-mock">Hybrid 3D MapLibre Scene</div>,
+}));
 
 describe("SafeLink AI Dashboard & Navigation", () => {
   beforeEach(() => {
@@ -117,6 +120,9 @@ describe("SafeLink AI Dashboard & Navigation", () => {
     await waitFor(() => {
       expect(screen.getByRole("heading", { name: /Live GPS Map/i })).toBeInTheDocument();
       expect(screen.getByText(/NO VALID LIVE GPS COORDINATES/i)).toBeInTheDocument();
+      expect(screen.getByTestId("hybrid-3d-map-mock")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /3D Hybrid/i })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /2D Leaflet/i })).toBeInTheDocument();
     });
   });
 

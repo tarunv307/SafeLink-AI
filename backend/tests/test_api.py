@@ -190,3 +190,37 @@ def test_production_rejects_default_placeholder_secrets(monkeypatch):
     s = Settings(safelink_env="production")
     with pytest.raises(RuntimeError):
         s.validate_production_secrets()
+
+
+def test_incident_schema_fields_and_resolve_workflow(client: TestClient, device_headers: dict):
+    payload = {
+        "device_id": "SL-NODE-99",
+        "gateway_id": "SL-GW-01",
+        "msg_id": 501,
+        "data_origin": "LIVE",
+        "event_type": "IMPACT_ALERT",
+        "acceleration": {"x": 3.8, "y": 0.4, "z": 0.5},
+        "gyroscope": {"x": 160.0, "y": 30.0, "z": 20.0},
+        "gps": {
+            "valid": True,
+            "latitude": 12.9716,
+            "longitude": 77.5946,
+            "accuracy_m": 4.2,
+            "heading_deg": 90.0,
+        },
+    }
+    res = client.post("/api/v1/events", json=payload, headers=device_headers)
+    assert res.status_code == 200
+    evt = res.json()["event"]
+    assert evt["source"] == "LIVE"
+    assert evt["incident_status"] == "OPEN"
+    assert evt["gps_accuracy_m"] == 4.2
+    assert evt["is_stale"] is False
+
+    resolved = client.post(
+        f"/api/v1/events/{evt['event_id']}/resolve",
+        json={"resolved_by": "Operator-1", "notes": "Cleared"},
+    )
+    assert resolved.status_code == 200
+    assert resolved.json()["incident_status"] == "RESOLVED"
+    assert resolved.json()["resolved_by"] == "Operator-1"

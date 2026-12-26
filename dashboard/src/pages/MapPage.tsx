@@ -1,10 +1,16 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
-import { AlertTriangle, MapPin, Navigation, Radio, RefreshCw } from "lucide-react";
+import { AlertTriangle, Globe, Map as MapIcon, MapPin, Navigation, Radio, RefreshCw } from "lucide-react";
 import { Link } from "react-router-dom";
 import { StatusBadge } from "../components/StatusBadge";
 import { useSafeLinkData } from "../hooks/useSafeLinkData";
+import { useTheme } from "../hooks/useTheme";
+import { safelinkApi } from "../services/api";
 import type { DataOrigin } from "../types/safelink";
+
+const Hybrid3DMap = lazy(() =>
+  import("../components/map/Hybrid3DMap").then((m) => ({ default: m.Hybrid3DMap }))
+);
 
 interface MapPoint {
   id: string;
@@ -27,6 +33,7 @@ const ORIGIN_COLORS: Record<DataOrigin, string> = {
 };
 
 export const MapPage: React.FC = () => {
+  const { theme } = useTheme();
   const { devices, events, gateways, trails, error, lastUpdated, streamConnected, refresh } =
     useSafeLinkData(5000);
   const mapContainerRef = useRef<HTMLDivElement>(null);
@@ -34,6 +41,7 @@ export const MapPage: React.FC = () => {
   const layerGroupRef = useRef<L.LayerGroup | null>(null);
   const hasAutoFittedRef = useRef(false);
 
+  const [viewMode, setViewMode] = useState<"hybrid3d" | "leaflet2d">("hybrid3d");
   const [originFilter, setOriginFilter] = useState<DataOrigin | "ALL">("ALL");
   const [selectedPoint, setSelectedPoint] = useState<MapPoint | null>(null);
   const [tileStatus, setTileStatus] = useState<"loading" | "ready" | "error">("loading");
@@ -84,7 +92,7 @@ export const MapPage: React.FC = () => {
   );
 
   useEffect(() => {
-    if (!mapContainerRef.current || mapRef.current) return;
+    if (viewMode !== "leaflet2d" || !mapContainerRef.current || mapRef.current) return;
     const map = L.map(mapContainerRef.current, { center: [20, 0], zoom: 2 });
     const tiles = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: "&copy; OpenStreetMap contributors",
@@ -104,7 +112,7 @@ export const MapPage: React.FC = () => {
       mapRef.current = null;
       layerGroupRef.current = null;
     };
-  }, []);
+  }, [viewMode]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -180,6 +188,26 @@ export const MapPage: React.FC = () => {
           </h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <div className="surface-panel inline-flex rounded-xl p-0.5">
+            <button
+              type="button"
+              onClick={() => setViewMode("hybrid3d")}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold ${
+                viewMode === "hybrid3d" ? "btn-primary" : "text-[var(--text-muted)]"
+              }`}
+            >
+              <Globe className="h-3.5 w-3.5" /> 3D Hybrid
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("leaflet2d")}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold ${
+                viewMode === "leaflet2d" ? "btn-primary" : "text-[var(--text-muted)]"
+              }`}
+            >
+              <MapIcon className="h-3.5 w-3.5" /> 2D Leaflet
+            </button>
+          </div>
           <StatusBadge label={streamConnected ? "ONLINE" : "UNKNOWN"} pulse={streamConnected} />
           <span className="font-mono text-xs text-[var(--text-muted)]">
             {lastUpdated ? `Sync: ${lastUpdated.toLocaleTimeString()}` : "Syncing..."}
@@ -301,7 +329,31 @@ export const MapPage: React.FC = () => {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      {viewMode === "hybrid3d" ? (
+        <Suspense
+          fallback={
+            <div className="flex h-[500px] items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[#071426] font-mono text-sm text-[#70E8FF]">
+              Loading Hybrid 3D MapLibre GL JS View...
+            </div>
+          }
+        >
+          <Hybrid3DMap
+            devices={devices}
+            events={events}
+            originFilter={originFilter}
+            isDark={theme === "dark"}
+            onAcknowledge={async (eventId) => {
+              await safelinkApi.acknowledgeEvent(eventId, { acknowledged_by: "Operator" });
+              await refresh();
+            }}
+            onResolve={async (eventId) => {
+              await safelinkApi.resolveEvent(eventId, { resolved_by: "Operator" });
+              await refresh();
+            }}
+          />
+        </Suspense>
+      ) : (
+        <div className="grid gap-6 lg:grid-cols-12">
         <div className="relative h-[480px] overflow-hidden rounded-2xl border border-[var(--border-subtle)] lg:col-span-8">
           <div ref={mapContainerRef} className="h-full w-full" />
         </div>
@@ -368,6 +420,7 @@ export const MapPage: React.FC = () => {
           </div>
         </div>
       </div>
+      )}
     </div>
   );
 };
